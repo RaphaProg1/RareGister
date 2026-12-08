@@ -1,0 +1,58 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+netlify-link-site/site-config.js
+*.p8
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+
+# Generated app packages
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/build/
+
+# iOS
+ios/Pods/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local validation artifacts
+screen-check.png
+
+# Dados locais
+.dart-appdata/
+supabase/.temp/
+
+# Pacotes gerados
+*.zip

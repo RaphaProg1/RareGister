@@ -1,0 +1,2 @@
+-- Seed opcional para ambiente local. Rode apenas depois de criar usuarios reais pelo Supabase Auth.
+-- O app final nao depende de dados inventados; este arquivo fica separado para testes manuais.

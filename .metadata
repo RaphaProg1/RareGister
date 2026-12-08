@@ -1,0 +1,21 @@
+version:
+  revision: "local-manual-scaffold"
+  channel: "stable"
+
+project_type: app
+
+migration:
+  platforms:
+    - platform: root
+      create_revision: local-manual-scaffold
+      base_revision: local-manual-scaffold
+    - platform: android
+      create_revision: local-manual-scaffold
+      base_revision: local-manual-scaffold
+    - platform: ios
+      create_revision: local-manual-scaffold
+      base_revision: local-manual-scaffold
+
+unmanaged_files:
+  - "lib/main.dart"
+  - "ios/Runner.xcodeproj/project.pbxproj"

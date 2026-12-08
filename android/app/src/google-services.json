@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1067005420978",
+    "project_id": "raregister-fa0d6",
+    "storage_bucket": "raregister-fa0d6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1067005420978:android:5e1d3dd2220d0436a1f0ab",
+        "android_client_info": {
+          "package_name": "com.onvyk.raregister"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKXrMa4FHIziSgBjAi3eW267sbKzfzlMo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

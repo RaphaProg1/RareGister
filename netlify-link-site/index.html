@@ -1,0 +1,2604 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050807" />
+    <title>RareGister</title>
+    <meta
+      name="description"
+      content="RareGister e uma rede social mobile para registrar, descobrir e compartilhar carros raros, antigos, esportivos, JDM, muscle cars e modificados."
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/site-config.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050807;
+        --panel: #111715;
+        --panel-2: #18231f;
+        --panel-3: #20302a;
+        --text: #eef7f1;
+        --muted: #96a89d;
+        --soft: #cde0d5;
+        --neon: #3dff87;
+        --neon-2: #79ffb0;
+        --danger: #ff7777;
+        --line: rgba(255, 255, 255, 0.1);
+        --shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 18% 8%, rgba(61, 255, 135, 0.16), transparent 28rem),
+          radial-gradient(circle at 92% 18%, rgba(121, 255, 176, 0.08), transparent 24rem),
+          linear-gradient(160deg, #050807 0%, #0d1411 48%, #020403 100%);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        border-bottom: 1px solid var(--line);
+        background: rgba(5, 8, 7, 0.82);
+        backdrop-filter: blur(16px);
+      }
+
+      .nav {
+        width: min(100%, 72rem);
+        margin: 0 auto;
+        padding: 0.8rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+        font-size: 1.12rem;
+        font-weight: 950;
+      }
+
+      .brand img {
+        width: 3.35rem;
+        height: 3.35rem;
+        border-radius: 0.95rem;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        overflow-x: auto;
+        max-width: 100%;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 750;
+        padding: 0.55rem 0.7rem;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      main {
+        width: min(100%, 72rem);
+        margin: 0 auto;
+        padding: 1.2rem 1rem 4rem;
+      }
+
+      .hero {
+        min-height: calc(100vh - 4rem);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+        align-items: center;
+        gap: 2rem;
+        padding: 2.5rem 0;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--neon);
+        font-weight: 850;
+        font-size: 0.86rem;
+        margin-bottom: 0.9rem;
+      }
+
+      .dot {
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 999px;
+        background: var(--neon);
+        box-shadow: 0 0 1.2rem rgba(61, 255, 135, 0.8);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(2.7rem, 8vw, 5.7rem);
+        line-height: 0.95;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        font-size: clamp(1.7rem, 4vw, 2.7rem);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        font-size: 1.08rem;
+      }
+
+      .lead {
+        color: var(--soft);
+        font-size: clamp(1rem, 2vw, 1.18rem);
+        line-height: 1.65;
+        margin-top: 1rem;
+        max-width: 42rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.35rem;
+      }
+
+      button,
+      .button {
+        min-height: 3rem;
+        border: 0;
+        border-radius: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0 1rem;
+        font: inherit;
+        font-weight: 850;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      button.primary,
+      .button.primary {
+        background: var(--neon);
+        color: #001307;
+      }
+
+      .button.secondary,
+      button.secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
+
+      .button.subtle {
+        color: var(--neon);
+        background: transparent;
+        padding-inline: 0;
+      }
+
+      .hero-card,
+      .panel,
+      .post-preview {
+        border: 1px solid var(--line);
+        background: rgba(17, 23, 21, 0.88);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-card {
+        border-radius: 1.35rem;
+        overflow: hidden;
+      }
+
+      .hero > .hero-card:not(.real-preview-card) {
+        display: none;
+      }
+
+      .hero-shot {
+        aspect-ratio: 9 / 15;
+        object-fit: cover;
+        width: 100%;
+        background: var(--panel-2);
+      }
+
+      .app-showcase {
+        padding: 0.75rem;
+      }
+
+      .real-preview-card > .app-showcase {
+        display: none;
+      }
+
+      .real-shot-showcase {
+        padding: 0.75rem;
+      }
+
+      .real-shot-carousel {
+        position: relative;
+      }
+
+      .real-shot-phone {
+        aspect-ratio: 9 / 15.8;
+        overflow: hidden;
+        border-radius: 1.05rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #050807;
+      }
+
+      .real-shot-track {
+        height: 100%;
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+      }
+
+      .real-shot-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      .real-shot-slide {
+        min-width: 100%;
+        height: 100%;
+        scroll-snap-align: center;
+        overflow: hidden;
+        background: #050807;
+      }
+
+      .real-shot-slide img {
+        width: 100%;
+        height: calc(100% + 3.3rem);
+        object-fit: cover;
+        object-position: top center;
+        transform: translateY(-3.3rem);
+      }
+
+      .real-shot-note {
+        color: var(--muted);
+        font-size: 0.78rem;
+        margin-top: 0.65rem;
+        text-align: center;
+      }
+
+      .mock-carousel {
+        position: relative;
+      }
+
+      .mock-arrow {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 2.75rem;
+        height: 2.75rem;
+        min-height: 0;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(5, 8, 7, 0.86);
+        color: var(--neon);
+        box-shadow: 0 0.8rem 1.8rem rgba(0, 0, 0, 0.35);
+      }
+
+      .mock-arrow:hover {
+        background: var(--neon);
+        color: #001307;
+      }
+
+      .mock-arrow.prev {
+        left: -0.55rem;
+      }
+
+      .mock-arrow.next {
+        right: -0.55rem;
+      }
+
+      .mock-phone {
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        border-radius: 1.1rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #050807;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .mock-track {
+        height: 100%;
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+      }
+
+      .mock-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mock-screen {
+        min-width: 100%;
+        height: 100%;
+        scroll-snap-align: center;
+        display: flex;
+        flex-direction: column;
+        background:
+          linear-gradient(180deg, rgba(61, 255, 135, 0.06), transparent 26%),
+          #050807;
+      }
+
+      .mock-status,
+      .mock-top,
+      .mock-bottom {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+      }
+
+      .mock-status {
+        justify-content: space-between;
+        padding: 0.6rem 0.85rem 0.3rem;
+        color: var(--soft);
+        font-size: 0.72rem;
+        font-weight: 850;
+      }
+
+      .mock-top {
+        justify-content: space-between;
+        padding: 0.55rem 0.85rem 0.7rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .mock-title {
+        font-size: 1.12rem;
+        font-weight: 950;
+      }
+
+      .mock-icon {
+        width: 2rem;
+        height: 2rem;
+        display: grid;
+        place-items: center;
+        border-radius: 0.65rem;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--neon);
+        font-weight: 950;
+      }
+
+      .mock-content {
+        min-height: 0;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      .mock-post-head {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.7rem 0.85rem;
+      }
+
+      .mock-stories {
+        display: flex;
+        gap: 0.65rem;
+        padding: 0.7rem 0.85rem 0.55rem;
+        overflow: hidden;
+      }
+
+      .mock-story {
+        width: 3.2rem;
+        flex: 0 0 auto;
+        display: grid;
+        justify-items: center;
+        gap: 0.28rem;
+        color: var(--muted);
+        font-size: 0.62rem;
+        font-weight: 750;
+      }
+
+      .mock-story span:first-child {
+        width: 2.65rem;
+        height: 2.65rem;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        color: var(--neon);
+        border: 2px solid var(--neon);
+        background: rgba(61, 255, 135, 0.08);
+      }
+
+      .mock-highlight-row {
+        display: flex;
+        gap: 0.42rem;
+        padding: 0 0.85rem 0.65rem;
+        overflow: hidden;
+      }
+
+      .mock-highlight-row span {
+        flex: 0 0 auto;
+        padding: 0.28rem 0.48rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--soft);
+        font-size: 0.68rem;
+        font-weight: 850;
+      }
+
+      .mock-avatar {
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: var(--neon);
+        color: #001307;
+        font-weight: 950;
+      }
+
+      .mock-user {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .mock-user strong,
+      .mock-user span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .mock-user span,
+      .mock-muted {
+        color: var(--muted);
+        font-size: 0.76rem;
+      }
+
+      .mock-pill {
+        border: 1px solid rgba(61, 255, 135, 0.35);
+        background: rgba(61, 255, 135, 0.1);
+        color: var(--neon);
+        border-radius: 999px;
+        padding: 0.22rem 0.45rem;
+        font-size: 0.68rem;
+        font-weight: 900;
+      }
+
+      .mock-car {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: var(--panel-2);
+      }
+
+      .mock-actions-row {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.7rem 0.85rem 0.35rem;
+        color: var(--soft);
+        font-weight: 900;
+      }
+
+      .mock-actions-row .spacer {
+        margin-left: auto;
+      }
+
+      .mock-caption {
+        padding: 0 0.85rem;
+      }
+
+      .mock-caption h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .mock-caption p {
+        color: var(--muted);
+        margin-top: 0.28rem;
+        font-size: 0.78rem;
+        line-height: 1.35;
+      }
+
+      .mock-bottom {
+        margin-top: auto;
+        justify-content: space-around;
+        padding: 0.65rem 0.4rem 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .mock-tab {
+        color: var(--muted);
+        display: grid;
+        justify-items: center;
+        gap: 0.16rem;
+        font-size: 0.66rem;
+        font-weight: 850;
+      }
+
+      .mock-tab.active {
+        color: var(--neon);
+      }
+
+      .mock-tab b {
+        font-size: 1rem;
+      }
+
+      .mock-profile-head {
+        padding: 1rem 0.85rem 0.8rem;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.85rem;
+        align-items: center;
+      }
+
+      .mock-profile-avatar {
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--neon), #baffd1);
+        color: #001307;
+        font-size: 1.35rem;
+        font-weight: 950;
+      }
+
+      .mock-profile-name h4 {
+        margin: 0;
+        font-size: 1.18rem;
+      }
+
+      .mock-profile-name p {
+        margin-top: 0.22rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .mock-stats {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .mock-stats div {
+        padding: 0.55rem;
+        border-radius: 0.7rem;
+        background: rgba(255, 255, 255, 0.055);
+        text-align: center;
+      }
+
+      .mock-stats strong,
+      .mock-stats span {
+        display: block;
+      }
+
+      .mock-stats span {
+        color: var(--muted);
+        font-size: 0.68rem;
+      }
+
+      .mock-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.18rem;
+        padding: 0.2rem 0.85rem;
+      }
+
+      .mock-grid img,
+      .mock-grid div {
+        aspect-ratio: 1;
+        width: 100%;
+        object-fit: cover;
+        background:
+          linear-gradient(135deg, rgba(61, 255, 135, 0.18), rgba(255, 255, 255, 0.04)),
+          var(--panel-2);
+      }
+
+      .mock-form {
+        padding: 0.85rem;
+        display: grid;
+        gap: 0.55rem;
+      }
+
+      .mock-upload {
+        min-height: 8.9rem;
+        border-radius: 0.9rem;
+        overflow: hidden;
+        border: 1px solid rgba(61, 255, 135, 0.22);
+        position: relative;
+      }
+
+      .mock-upload img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .mock-upload span {
+        position: absolute;
+        left: 0.65rem;
+        bottom: 0.65rem;
+        border-radius: 999px;
+        padding: 0.28rem 0.5rem;
+        background: rgba(0, 0, 0, 0.62);
+        color: var(--neon);
+        font-size: 0.72rem;
+        font-weight: 900;
+      }
+
+      .mock-field {
+        padding: 0.68rem 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .mock-field span,
+      .mock-field strong {
+        display: block;
+      }
+
+      .mock-field span {
+        color: var(--muted);
+        font-size: 0.68rem;
+        margin-bottom: 0.18rem;
+      }
+
+      .mock-publish-button {
+        min-height: 2.75rem;
+        border-radius: 0.8rem;
+        display: grid;
+        place-items: center;
+        background: var(--neon);
+        color: #001307;
+        font-weight: 950;
+      }
+
+      .mock-hint {
+        padding: 0 0.75rem 0.8rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
+      .hero-card-body {
+        padding: 1rem;
+      }
+
+      .hero-card-body > :not(.fresh-preview) {
+        display: none;
+      }
+
+      .fresh-preview h3 {
+        margin-top: 0;
+      }
+
+      .fresh-preview p {
+        color: var(--muted);
+        line-height: 1.55;
+        margin-top: 0.45rem;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-top: 1rem;
+      }
+
+      .stat {
+        padding: 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 1.2rem;
+        color: var(--neon);
+      }
+
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin-top: 0.15rem;
+      }
+
+      section {
+        padding: 2.2rem 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .section-head p {
+        color: var(--muted);
+        line-height: 1.55;
+        max-width: 36rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .panel {
+        border-radius: 1rem;
+        padding: 1rem;
+      }
+
+      .panel p,
+      .timeline p,
+      .install-step p,
+      .post-preview p {
+        color: var(--muted);
+        line-height: 1.55;
+        margin-top: 0.45rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid rgba(61, 255, 135, 0.28);
+        background: rgba(61, 255, 135, 0.08);
+        color: var(--neon-2);
+        border-radius: 999px;
+        padding: 0.32rem 0.58rem;
+        font-size: 0.78rem;
+        font-weight: 850;
+        margin-bottom: 0.75rem;
+      }
+
+      .sale-line {
+        display: none;
+        border: 1px solid rgba(61, 255, 135, 0.22);
+        background: rgba(61, 255, 135, 0.07);
+        border-radius: 0.8rem;
+        padding: 0.75rem;
+        margin-top: 0.9rem;
+      }
+
+      .sale-line.visible {
+        display: block;
+      }
+
+      .download-box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+        align-items: center;
+        border-radius: 1.1rem;
+        padding: 1.1rem;
+        border: 1px solid rgba(61, 255, 135, 0.24);
+        background: linear-gradient(135deg, rgba(61, 255, 135, 0.12), rgba(255, 255, 255, 0.04));
+      }
+
+      .download-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.7rem;
+      }
+
+      .download-meta span {
+        color: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.32rem 0.55rem;
+        font-size: 0.8rem;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .timeline article,
+      .install-step {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 0.9rem;
+        padding: 1rem;
+      }
+
+      .install-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .install-step strong {
+        display: grid;
+        place-items: center;
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 0.65rem;
+        background: var(--neon);
+        color: #001307;
+        margin-bottom: 0.7rem;
+      }
+
+      .install-grid .install-step:first-child p:not(.install-note-fix) {
+        display: none;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .status-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.9rem;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .status-item span {
+        color: var(--muted);
+      }
+
+      .status-ok {
+        color: var(--neon);
+        font-weight: 900;
+      }
+
+      .post-preview {
+        display: none;
+        grid-template-columns: minmax(0, 18rem) 1fr;
+        gap: 1rem;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-top: 1rem;
+      }
+
+      .post-preview.visible {
+        display: grid;
+      }
+
+      .post-media-frame img,
+      .post-media-frame video {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 0.8rem;
+        background: var(--panel-3);
+      }
+
+      .post-media-frame {
+        border-radius: 0.8rem;
+        overflow: hidden;
+        background: var(--panel-3);
+      }
+
+      .post-thumbs {
+        display: flex;
+        gap: 0.45rem;
+        margin-top: 0.55rem;
+        overflow-x: auto;
+        padding-bottom: 0.15rem;
+      }
+
+      .post-thumbs button {
+        min-height: auto;
+        width: 3.7rem;
+        height: 3.1rem;
+        padding: 0;
+        border-radius: 0.55rem;
+        border: 1px solid var(--line);
+        background: var(--panel-3);
+        color: var(--text);
+        overflow: hidden;
+        flex: 0 0 auto;
+      }
+
+      .post-thumbs button.active {
+        border-color: var(--neon);
+        box-shadow: 0 0 0 1px rgba(61, 255, 135, 0.35);
+      }
+
+      .post-thumbs img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .product-tour {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 0.85rem;
+      }
+
+      .tour-list {
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      .tour-item {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 1rem;
+        padding: 1rem;
+      }
+
+      .app-preview-panel {
+        border: 1px solid rgba(61, 255, 135, 0.24);
+        border-radius: 1.1rem;
+        padding: 1rem;
+        background: linear-gradient(160deg, rgba(61, 255, 135, 0.12), rgba(255, 255, 255, 0.04));
+      }
+
+      .app-preview-panel p,
+      .tour-item p {
+        color: var(--muted);
+        line-height: 1.55;
+        margin-top: 0.45rem;
+      }
+
+      .footer-link {
+    color: #ffffff; /* Altere para a cor que desejar */
+    text-decoration: none; /* Remove o sublinhado padrão */
+    font-weight: bold; /* Deixa o texto em negrito, se preferir */
+}
+
+.footer-link:hover {
+    text-decoration: underline; /* Adiciona o sublinhado apenas quando o mouse passar por cima */
+}
+
+
+      .post-web-actions {
+        border-top: 1px solid var(--line);
+        margin-top: 1rem;
+        padding-top: 1rem;
+      }
+
+      .engagement-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+
+      .engagement-row button.liked {
+        background: rgba(255, 93, 117, 0.16);
+        border-color: rgba(255, 93, 117, 0.42);
+        color: #ff9aaa;
+      }
+
+      .auth-box,
+      .comment-box {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 0.9rem;
+        padding: 0.85rem;
+        margin-top: 0.9rem;
+      }
+
+      .auth-box.hidden {
+        display: none;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-top: 0.75rem;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        min-height: 2.8rem;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background: rgba(0, 0, 0, 0.18);
+        color: var(--text);
+        font: inherit;
+        padding: 0.7rem 0.8rem;
+      }
+
+      textarea {
+        min-height: 5.3rem;
+        resize: vertical;
+      }
+
+      .message {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.45;
+        margin-top: 0.65rem;
+      }
+
+      .message.error {
+        color: var(--danger);
+      }
+
+      .comment-list {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 0.85rem;
+      }
+
+      .comment-item {
+        border-top: 1px solid var(--line);
+        padding-top: 0.75rem;
+      }
+
+      .comment-item strong {
+        display: block;
+        font-size: 0.92rem;
+      }
+
+      .comment-item p {
+        color: var(--soft);
+        margin-top: 0.25rem;
+      }
+
+      .legal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        padding: 2rem 1rem;
+      }
+
+      .site-footer div {
+        width: min(100%, 72rem);
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .route-note {
+        display: none;
+      }
+
+      .post-route .route-note {
+        display: block;
+      }
+
+      #auth {
+        display: none;
+      }
+
+      .post-route .site-header,
+      .post-route .site-footer,
+      .post-route main > section:not(#shared) {
+        display: none;
+      }
+
+      .post-route main {
+        width: min(100%, 58rem);
+        padding-top: 1rem;
+      }
+
+      .post-route #shared {
+        padding-top: 0;
+      }
+
+      .auth-route .site-header,
+      .auth-route .site-footer,
+      .auth-route main > section:not(#auth) {
+        display: none;
+      }
+
+      .auth-route #auth {
+        display: block;
+      }
+
+      .auth-card {
+        width: min(100%, 36rem);
+        margin: 2rem auto;
+        border: 1px solid var(--line);
+        background: rgba(17, 23, 21, 0.92);
+        border-radius: 1rem;
+        box-shadow: var(--shadow);
+        padding: 1.1rem;
+      }
+
+      .auth-card img {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.8rem;
+        margin-bottom: 0.9rem;
+      }
+
+      @media (max-width: 820px) {
+        .nav {
+          align-items: center;
+          flex-direction: column;
+          gap: 0.65rem;
+          padding-inline: 0.75rem;
+        }
+
+        .brand img {
+          width: 3.8rem;
+          height: 3.8rem;
+        }
+
+        .nav-links {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.35rem;
+          overflow: visible;
+        }
+
+        .nav-links a {
+          min-width: 0;
+          padding: 0.5rem 0.25rem;
+          text-align: center;
+          font-size: 0.78rem;
+          background: rgba(255, 255, 255, 0.045);
+        }
+
+        .hero,
+        .download-box,
+        .post-preview {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: auto;
+          padding-top: 1.3rem;
+          gap: 1rem;
+        }
+
+        main {
+          padding-inline: 0.75rem;
+        }
+
+        .stat-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+
+        .actions > * {
+          width: 100%;
+        }
+
+        .grid,
+        .install-grid,
+        .status-grid,
+        .legal-grid,
+        .product-tour,
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-card {
+          width: min(100%, 23rem);
+          margin-inline: auto;
+        }
+
+        .app-showcase {
+          padding: 0.5rem;
+        }
+
+        .real-shot-showcase {
+          padding: 0.5rem;
+        }
+
+        .mock-arrow {
+          display: none;
+        }
+
+        .mock-phone,
+        .real-shot-phone {
+          border-radius: 0.9rem;
+        }
+
+        .download-box {
+          text-align: left;
+        }
+
+        .section-head {
+          align-items: start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav" aria-label="Principal">
+        <a class="brand" href="/">
+          <img src="/logo-png.png" alt="" />
+          <span>RareGister</span>
+        </a>
+        <div class="nav-links">
+          <a href="#download">Download</a>
+          <a href="#install">Instalar</a>
+          <a href="#ads">Anúncios</a>
+          <a href="#sales">Vendas</a>
+          <a href="#changelog">Novidades</a>
+          <a href="#status">Status</a>
+          <a href="#legal">Termos</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Android primeiro, iOS preparado</div>
+          <h1 id="hero-title">RareGister</h1>
+          <p class="lead">
+            Registre, descubra e compartilhe carros raros, antigos, esportivos,
+            JDM, muscle cars, exóticos e modificados em uma rede social feita
+            para entusiastas.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="/RareGister.apk" download>
+              Baixar APK
+            </a>
+            <button class="secondary" type="button" id="openAppHero">Abrir no app</button>
+            <a class="button secondary" href="#install">Como instalar</a>
+          </div>
+          <div class="stat-grid" aria-label="Recursos principais">
+            <div class="stat"><strong>Feed</strong><span>posts reais</span></div>
+            <div class="stat"><strong>Mapa</strong><span>avistamentos</span></div>
+            <div class="stat"><strong>Anúncios</strong><span>grátis no feed</span></div>
+          </div>
+        </div>
+
+        <aside class="hero-card real-preview-card" aria-label="Telas do app">
+          <div class="real-shot-showcase">
+            <div class="real-shot-carousel">
+              <button class="mock-arrow prev" type="button" aria-label="Tela anterior" data-preview-dir="-1">‹</button>
+              <div class="real-shot-phone" aria-label="Arraste para ver prints reais do RareGister">
+                <div class="real-shot-track" id="appPreviewTrack">
+                  <div class="real-shot-slide">
+                    <img src="/app-feed.jpeg" alt="Print real do feed do RareGister" />
+                  </div>
+                  <div class="real-shot-slide">
+                    <img src="/app-post.jpeg" alt="Print real de uma publicação no RareGister" />
+                  </div>
+                  <div class="real-shot-slide">
+                    <img src="/app-publish.jpeg" alt="Print real da tela de publicar carro no RareGister" />
+                  </div>
+                </div>
+              </div>
+              <button class="mock-arrow next" type="button" aria-label="Próxima tela" data-preview-dir="1">›</button>
+            </div>
+            <p class="real-shot-note">Prints reais do app. A barra de status do celular fica escondida na visualização pelo site.</p>
+          </div>
+          <div class="app-showcase">
+            <div class="mock-carousel">
+              <button class="mock-arrow prev" type="button" aria-label="Tela anterior" data-preview-dir="-1">‹</button>
+              <div class="mock-phone" aria-label="Arraste para ver telas do RareGister">
+                <div class="mock-track" id="appPreviewTrack">
+                  <article class="mock-screen" aria-label="Tela de feed do app">
+                    <div class="mock-status"><span>14:21</span><span>5G 82%</span></div>
+                    <div class="mock-top">
+                      <span class="mock-title">RareGister</span>
+                      <span class="mock-icon">+</span>
+                    </div>
+                    <div class="mock-content">
+                      <div class="mock-stories" aria-label="Stories">
+                        <div class="mock-story"><span>+</span><span>Seu story</span></div>
+                        <div class="mock-story"><span>JD</span><span>Jonh</span></div>
+                        <div class="mock-story"><span>911</span><span>Porsche</span></div>
+                        <div class="mock-story"><span>JDM</span><span>JDM</span></div>
+                      </div>
+                      <div class="mock-highlight-row" aria-label="Destaques">
+                        <span>JDM</span>
+                        <span>Clássicos</span>
+                        <span>Supercarros</span>
+                      </div>
+                      <div class="mock-post-head">
+                        <div class="mock-avatar">JD</div>
+                        <div class="mock-user">
+                          <strong>Jonh Doe</strong>
+                          <span>@johndoe • São Paulo, SP</span>
+                        </div>
+                        <span class="mock-pill">Raro</span>
+                      </div>
+                      <img class="mock-car" src="/mock-porsche.png" alt="Porsche no feed do RareGister" />
+                      <div class="mock-actions-row">
+                        <span>♥ 248</span>
+                        <span>💬 37</span>
+                        <span>↗</span>
+                        <span class="spacer">▱</span>
+                      </div>
+                      <div class="mock-caption">
+                        <h4>Porsche 911 Carrera</h4>
+                        <p>Clássico - Raro - visto em São Paulo, SP.</p>
+                      </div>
+                    </div>
+                    <div class="mock-bottom">
+                      <span class="mock-tab active"><b>F</b>Feed</span>
+                      <span class="mock-tab"><b>E</b>Explorar</span>
+                      <span class="mock-tab"><b>+</b>Publicar</span>
+                      <span class="mock-tab"><b>M</b>Mapa</span>
+                      <span class="mock-tab"><b>P</b>Perfil</span>
+                    </div>
+                  </article>
+
+                  <article class="mock-screen" aria-label="Tela de perfil do app">
+                    <div class="mock-status"><span>14:21</span><span>5G 82%</span></div>
+                    <div class="mock-top">
+                      <span class="mock-title">Perfil</span>
+                      <span class="mock-icon">⚙</span>
+                    </div>
+                    <div class="mock-content">
+                      <div class="mock-profile-head">
+                        <div class="mock-profile-avatar">JD</div>
+                        <div class="mock-profile-name">
+                          <h4>Jonh Doe</h4>
+                          <p>@johndoe • nível 12</p>
+                          <p>Garagem de clássicos e esportivos.</p>
+                        </div>
+                        <div class="mock-stats">
+                          <div><strong>128</strong><span>posts</span></div>
+                          <div><strong>4.8k</strong><span>seguidores</span></div>
+                          <div><strong>62</strong><span>raros</span></div>
+                        </div>
+                      </div>
+                      <div class="mock-grid">
+                        <img src="/mock-porsche.png" alt="Post Porsche no perfil" />
+                        <div></div>
+                        <img src="/mock-porsche.png" alt="" />
+                        <div></div>
+                        <img src="/mock-porsche.png" alt="" />
+                        <div></div>
+                      </div>
+                    </div>
+                    <div class="mock-bottom">
+                      <span class="mock-tab"><b>F</b>Feed</span>
+                      <span class="mock-tab"><b>E</b>Explorar</span>
+                      <span class="mock-tab"><b>+</b>Publicar</span>
+                      <span class="mock-tab"><b>M</b>Mapa</span>
+                      <span class="mock-tab active"><b>P</b>Perfil</span>
+                    </div>
+                  </article>
+
+                  <article class="mock-screen" aria-label="Tela de publicar carro do app">
+                    <div class="mock-status"><span>14:21</span><span>5G 82%</span></div>
+                    <div class="mock-top">
+                      <span class="mock-title">Publicar carro</span>
+                      <span class="mock-icon">✓</span>
+                    </div>
+                    <div class="mock-content">
+                      <div class="mock-form">
+                        <div class="mock-upload">
+                          <img src="/mock-porsche.png" alt="Imagem da Porsche para publicação" />
+                          <span>3 fotos selecionadas</span>
+                        </div>
+                        <div class="mock-field">
+                          <span>Marca</span>
+                          <strong>Porsche</strong>
+                        </div>
+                        <div class="mock-field">
+                          <span>Modelo</span>
+                          <strong>911 Carrera</strong>
+                        </div>
+                        <div class="mock-field">
+                          <span>Categoria e raridade</span>
+                          <strong>Clássico • Raro</strong>
+                        </div>
+                        <div class="mock-field">
+                          <span>Localização</span>
+                          <strong>Aproximada e opcional</strong>
+                        </div>
+                        <div class="mock-publish-button">Publicar avistamento</div>
+                      </div>
+                    </div>
+                    <div class="mock-bottom">
+                      <span class="mock-tab"><b>F</b>Feed</span>
+                      <span class="mock-tab"><b>E</b>Explorar</span>
+                      <span class="mock-tab active"><b>+</b>Publicar</span>
+                      <span class="mock-tab"><b>M</b>Mapa</span>
+                      <span class="mock-tab"><b>P</b>Perfil</span>
+                    </div>
+                  </article>
+                </div>
+              </div>
+              <button class="mock-arrow next" type="button" aria-label="Próxima tela" data-preview-dir="1">›</button>
+            </div>
+          </div>
+          <div class="hero-card-body">
+            <div class="fresh-preview">
+              <span class="badge">Prints reais</span>
+              <h3>Use as setas ou arraste para ver o app</h3>
+              <p>Capturas reais do RareGister com a barra de status do celular escondida nesta página.</p>
+            </div>
+          </div>
+        </aside>
+
+        <aside class="hero-card" aria-label="Telas ilustrativas do app">
+          <div class="app-showcase">
+            <div class="mock-carousel">
+              <button class="mock-arrow prev" type="button" aria-label="Tela anterior" data-preview-dir="-1">‹</button>
+              <div class="mock-phone" aria-label="Arraste para ver telas do RareGister">
+                <div class="mock-track" id="appPreviewTrack">
+                <article class="mock-screen" aria-label="Tela de feed">
+                  <div class="mock-status"><span>14:21</span><span>5G 82%</span></div>
+                  <div class="mock-top">
+                    <span class="mock-title">RareGister</span>
+                    <span class="mock-icon">+</span>
+                  </div>
+                  <div class="mock-content">
+                    <div class="mock-post-head">
+                      <div class="mock-avatar">JD</div>
+                      <div class="mock-user">
+                        <strong>Jonh Doe</strong>
+                        <span>@johndoe</span>
+                      </div>
+                      <span class="mock-pill">Raro</span>
+                    </div>
+                    <img class="mock-car" src="/mock-porsche.png" alt="Porsche no feed do RareGister" />
+                    <div class="mock-actions-row">
+                      <span>♥ 248</span>
+                      <span>□ 37</span>
+                      <span>↗</span>
+                    </div>
+                    <div class="mock-caption">
+                      <h4>Porsche 911 Carrera</h4>
+                      <p>Clássico - Raro - São Paulo, SP</p>
+                    </div>
+                  </div>
+                  <div class="mock-bottom">
+                    <span class="mock-tab active"><b>▣</b>Feed</span>
+                    <span class="mock-tab"><b>⌕</b>Explorar</span>
+                    <span class="mock-tab"><b>⊕</b>Publicar</span>
+                    <span class="mock-tab"><b>◌</b>Perfil</span>
+                  </div>
+                </article>
+                <article class="mock-screen" aria-label="Tela de perfil">
+                  <div class="mock-status"><span>14:21</span><span>5G 82%</span></div>
+                  <div class="mock-top">
+                    <span class="mock-title">Perfil</span>
+                    <span class="mock-icon">⚙</span>
+                  </div>
+                  <div class="mock-content">
+                    <div class="mock-profile-head">
+                      <div class="mock-profile-avatar">JD</div>
+                      <div class="mock-profile-name">
+                        <h4>Jonh Doe</h4>
+                        <p>@johndoe • nível 12</p>
+                        <p>Garagem de clássicos e esportivos.</p>
+                      </div>
+                      <div class="mock-stats">
+                        <div><strong>128</strong><span>posts</span></div>
+                        <div><strong>4.8k</strong><span>seguidores</span></div>
+                        <div><strong>62</strong><span>raros</span></div>
+                      </div>
+                    </div>
+                    <div class="mock-grid">
+                      <img src="/mock-porsche.png" alt="Post Porsche no perfil" />
+                      <div></div>
+                      <img src="/mock-porsche.png" alt="" />
+                      <div></div>
+                      <img src="/mock-porsche.png" alt="" />
+                      <div></div>
+                    </div>
+                  </div>
+                  <div class="mock-bottom">
+                    <span class="mock-tab"><b>▣</b>Feed</span>
+                    <span class="mock-tab"><b>⌕</b>Explorar</span>
+                    <span class="mock-tab"><b>⊕</b>Publicar</span>
+                    <span class="mock-tab active"><b>◌</b>Perfil</span>
+                  </div>
+                </article>
+                <article class="mock-screen" aria-label="Tela de publicar carro">
+                  <div class="mock-status"><span>14:21</span><span>5G 82%</span></div>
+                  <div class="mock-top">
+                    <span class="mock-title">Publicar carro</span>
+                    <span class="mock-icon">✓</span>
+                  </div>
+                  <div class="mock-content">
+                    <div class="mock-form">
+                      <div class="mock-upload">
+                        <img src="/mock-porsche.png" alt="Imagem da Porsche para publicação" />
+                        <span>3 fotos selecionadas</span>
+                      </div>
+                      <div class="mock-field">
+                        <span>Marca</span>
+                        <strong>Porsche</strong>
+                      </div>
+                      <div class="mock-field">
+                        <span>Modelo</span>
+                        <strong>911 Carrera</strong>
+                      </div>
+                      <div class="mock-field">
+                        <span>Raridade</span>
+                        <strong>Raro</strong>
+                      </div>
+                      <div class="mock-publish-button">Publicar avistamento</div>
+                    </div>
+                  </div>
+                  <div class="mock-bottom">
+                    <span class="mock-tab"><b>▣</b>Feed</span>
+                    <span class="mock-tab"><b>⌕</b>Explorar</span>
+                    <span class="mock-tab active"><b>⊕</b>Publicar</span>
+                    <span class="mock-tab"><b>◌</b>Perfil</span>
+                  </div>
+                </article>
+                </div>
+              </div>
+              <button class="mock-arrow next" type="button" aria-label="Próxima tela" data-preview-dir="1">›</button>
+            </div>
+          </div>
+          <div class="hero-card-body">
+            <div class="fresh-preview">
+              <span class="badge">Telas do app</span>
+              <h3>Arraste para ver Feed, Perfil e Publicar</h3>
+              <p>Telas de exemplo com Jonh Doe e uma Porsche para mostrar como o app funciona.</p>
+            </div>
+            <span class="badge">Versão 1.5.4+5</span>
+            <h3>Feed, mapa, posts, stories, DMs, vendas e notificações</h3>
+            <p>O botão abaixo baixa a versão mais recente do app.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section id="shared" class="route-note" aria-labelledby="shared-title">
+        <div class="section-head">
+          <div>
+            <h2 id="shared-title">Post compartilhado</h2>
+            <p>
+              Você pode ver a publicação aqui no navegador. Para curtir ou
+              comentar, faça login; para salvar ou seguir, abra pelo app.
+            </p>
+          </div>
+        </div>
+
+        <article class="post-preview" id="postPreview" aria-live="polite">
+          <div>
+            <div class="post-media-frame" id="postMediaFrame">
+              <img id="postImage" src="/logo-png.png" alt="" />
+            </div>
+            <div class="post-thumbs" id="postThumbs" aria-label="Mídias do post"></div>
+          </div>
+          <div>
+            <span class="badge" id="postBadge">RareGister</span>
+            <h3 id="postTitle">Carregando publicação</h3>
+            <p id="postBody">
+              Buscando o post público no RareGister. Curtir e comentar exigem
+              login; salvar e seguir continuam no aplicativo.
+            </p>
+            <p class="sale-line" id="postSale"></p>
+            <div class="post-web-actions">
+              <div class="engagement-row">
+                <button class="secondary" type="button" id="likeButton">Curtir</button>
+                <span id="likeCount">0 curtidas</span>
+                <a class="button secondary" href="#" id="postWhatsApp">WhatsApp</a>
+              </div>
+
+              <div class="auth-box" id="authBox">
+                <strong>Entre para curtir e comentar</strong>
+                <p class="message">
+                  Use o mesmo e-mail e senha da sua conta RareGister. Ver o post
+                  é público; interagir exige login.
+                </p>
+                <div class="field-grid">
+                  <input id="authEmail" type="email" autocomplete="email" placeholder="E-mail" />
+                  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Senha" />
+                </div>
+                <div class="actions">
+                  <button class="primary" type="button" id="loginButton">Entrar</button>
+                  <button class="secondary" type="button" id="logoutButton">Sair</button>
+                </div>
+                <p class="message" id="authMessage"></p>
+              </div>
+
+              <div class="comment-box">
+                <strong>Comentários</strong>
+                <div id="commentComposer">
+                  <textarea id="commentBody" maxlength="280" placeholder="Escreva um comentário"></textarea>
+                  <div class="actions">
+                    <button class="primary" type="button" id="commentButton">Comentar</button>
+                  </div>
+                </div>
+                <p class="message" id="commentMessage"></p>
+                <div class="comment-list" id="commentList"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="auth" aria-labelledby="auth-title">
+        <article class="auth-card">
+          <img src="/logo-png.png" alt="" />
+          <span class="badge" id="authBadge">Conta RareGister</span>
+          <h1 id="auth-title">Validando link</h1>
+          <p class="lead" id="authStatus">
+            Estamos conferindo o link enviado pelo Supabase.
+          </p>
+
+          <div id="passwordResetBox" class="auth-box hidden">
+            <strong>Escolha uma nova senha</strong>
+            <p class="message">
+              A senha precisa ter pelo menos 8 caracteres.
+            </p>
+            <div class="field-grid">
+              <input
+                id="newPassword"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Nova senha"
+              />
+              <input
+                id="confirmPassword"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Confirmar senha"
+              />
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" id="savePasswordButton">
+                Salvar nova senha
+              </button>
+            </div>
+            <p class="message" id="resetMessage"></p>
+          </div>
+
+          <div class="actions">
+            <a class="button primary" href="/">Ir para o site</a>
+            <button class="secondary" type="button" id="openAppAfterAuth">
+              Abrir app
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <section id="tour" aria-labelledby="tour-title">
+        <div class="section-head">
+          <div>
+            <h2 id="tour-title">Uma garagem social no bolso</h2>
+            <p>
+              O RareGister junta feed, mapa, perfil e negociação em um app
+              mobile para quem gosta de encontrar carros diferentes na rua.
+            </p>
+          </div>
+        </div>
+
+        <div class="product-tour">
+          <div class="tour-list">
+            <article class="tour-item">
+              <span class="badge">Registrar</span>
+              <h3>Publique o avistamento completo</h3>
+              <p>Foto ou vídeo, marca, modelo, raridade, data real, cidade/UF e localização aproximada quando fizer sentido.</p>
+            </article>
+            <article class="tour-item">
+              <span class="badge">Descobrir</span>
+              <h3>Explore carros e pessoas</h3>
+              <p>Busca por carro ou username, filtros por categoria/raridade, destaques e mapa de avistamentos.</p>
+            </article>
+            <article class="tour-item">
+              <span class="badge">Interagir</span>
+              <h3>Curta, comente, salve e mande DM</h3>
+              <p>Quem está logado participa da comunidade, segue perfis e recebe notificações internas.</p>
+            </article>
+          </div>
+          <aside class="app-preview-panel">
+            <span class="badge">Público + App</span>
+            <h3>Links compartilhados funcionam para todo mundo</h3>
+            <p>
+              Quem não tem o RareGister vê o post no site. Quem quer curtir,
+              comentar, salvar, vender ou seguir instala o app e entra na conta.
+            </p>
+            <div class="actions">
+            <a class="button primary" href="/RareGister.apk" download>Baixar APK</a>
+              <a class="button secondary" href="#features">Ver recursos</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="features" aria-labelledby="features-title">
+        <div class="section-head">
+          <div>
+            <h2 id="features-title">O que tem no app</h2>
+            <p>Uma base mobile real para registrar carros, interagir com outros usuários e divulgar serviços automotivos.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="panel">
+            <span class="badge">Social</span>
+            <h3>Feed, curtidas, comentários e salvos</h3>
+            <p>Publicações reais pelo Supabase, com fotos, vídeos, raridade e categorias.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Descoberta</span>
+            <h3>Explorar e mapa</h3>
+            <p>Busca por carro ou usuário, filtros e mapa com localização aproximada.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Comunidade</span>
+            <h3>Perfis, follows, DMs e stories</h3>
+            <p>Perfil editável, seguidores, mensagens diretas, stories e notificações internas.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Eventos</span>
+            <h3>Encontros e rolês automotivos</h3>
+            <p>Usuários podem cadastrar eventos únicos, semanais ou por período, com inscrição ou grupo opcional.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Destaques</span>
+            <h3>Top do mês e selos</h3>
+            <p>O app destaca os carros mais curtidos do mês e perfis com 100+ avistamentos ou publicações.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Anúncios</span>
+            <h3>Anúncios gratuitos no feed</h3>
+            <p>Consórcios, concessionárias, autopeças, oficinas e projetos automotivos podem aparecer no feed com imagem ou vídeo.</p>
+            <p>Por enquanto, os anúncios são gratuitos. O dono consegue editar ou remover o próprio anúncio.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="ads" aria-labelledby="ads-title">
+        <div class="section-head">
+          <div>
+            <h2 id="ads-title">Anúncios no RareGister</h2>
+            <p>
+              Espaço gratuito para divulgar serviços, lojas, oficinas, eventos,
+              consórcios e projetos ligados ao mundo automotivo.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="panel">
+            <span class="badge">Feed</span>
+            <h3>Aparece junto dos posts</h3>
+            <p>Os anúncios entram no feed do app de forma organizada, com visual compacto para não bagunçar a navegação.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Mídia</span>
+            <h3>Imagem ou vídeo por arquivo</h3>
+            <p>O anunciante envia o arquivo direto pelo app. Não precisa colar link de imagem ou vídeo.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Ação</span>
+            <h3>Botão “Saiba mais”</h3>
+            <p>Quem toca no anúncio pode abrir o site do anunciante, WhatsApp, Instagram ou outra página informada.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Controle</span>
+            <h3>Editar e remover</h3>
+            <p>O dono pode corrigir texto, trocar mídia, mudar o link ou apagar o anúncio quando não quiser mais divulgar.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Moderação</span>
+            <h3>Painel admin preparado</h3>
+            <p>A administração consegue revisar denúncias, anúncios e eventos para manter a comunidade limpa.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Futuro</span>
+            <h3>Planos pagos depois</h3>
+            <p>A estrutura está preparada para anúncios pagos no futuro, mas por enquanto eles continuam gratuitos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="sales" aria-labelledby="sales-title">
+        <div class="section-head">
+          <div>
+            <h2 id="sales-title">Vendas no RareGister</h2>
+            <p>
+              O dono pode anunciar um carro, colocar telefone com DDD e marcar
+              “vendido” quando a negociação terminar.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="panel">
+            <span class="badge">Vendedor</span>
+            <h3>Anuncie no próprio post</h3>
+            <p>Na criação ou edição da publicação, ative venda e informe um telefone com DDD.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Comprador</span>
+            <h3>Chame direto no WhatsApp</h3>
+            <p>O botão abre uma conversa com a mensagem do carro já preenchida para negociar.</p>
+          </article>
+          <article class="panel">
+            <span class="badge">Status</span>
+            <h3>Marque como vendido</h3>
+            <p>Depois da venda, o dono mantém o post visível com selo “Vendido”.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="download" aria-labelledby="download-title">
+        <div class="download-box">
+          <div>
+            <span class="badge">Android APK</span>
+            <h2 id="download-title">Baixar RareGister</h2>
+            <p class="lead">
+              Instale a versão mais recente do RareGister no seu celular Android.
+            </p>
+            <div class="download-meta">
+              <span>Versão 1.5.4+5</span>
+              <span id="apkSize">APK disponível</span>
+              <span id="apkUpdated">Atualizado recentemente</span>
+            </div>
+          </div>
+          <a class="button primary" href="/RareGister.apk" download>
+            Baixar APK
+          </a>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-title">
+        <div class="section-head">
+          <div>
+            <h2 id="install-title">Como instalar no Android</h2>
+            <p>Passo a passo simples para quem recebeu o link do app.</p>
+          </div>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-step">
+            <strong>1</strong>
+            <h3>Baixe o APK</h3>
+            <p class="install-note-fix">Toque em “Baixar APK” nesta página.</p>
+          </article>
+          <article class="install-step">
+            <strong>2</strong>
+            <h3>Autorize a instalação</h3>
+            <p>Se o Android pedir, permita instalar apps deste navegador.</p>
+          </article>
+          <article class="install-step">
+            <strong>3</strong>
+            <h3>Instale e abra</h3>
+            <p>Conclua a instalação e abra o RareGister pela tela inicial.</p>
+          </article>
+          <article class="install-step">
+            <strong>4</strong>
+            <h3>Entre na conta</h3>
+            <p>Faça login para curtir, comentar, postar, seguir e mandar DM.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="changelog" aria-labelledby="changelog-title">
+        <div class="section-head">
+          <div>
+            <h2 id="changelog-title">Novidades</h2>
+            <p>Resumo das mudanças recentes do RareGister.</p>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article>
+            <span class="badge">1.5.4+5</span>
+            <h3>Apple, selos e comentários melhores</h3>
+            <p>Login com Apple, aba Selos no perfil, replies, curtidas, comentários fixados e remoção pelo dono do post.</p>
+          </article>
+          <article>
+            <span class="badge">Mídia</span>
+            <h3>Zoom em imagens e DMs no fim da conversa</h3>
+            <p>Fotos do feed e da publicação abrem em tela cheia com zoom. Nas DMs, as mensagens recentes ficam embaixo.</p>
+          </article>
+          <article>
+            <span class="badge">Anúncios</span>
+            <h3>Anúncios gratuitos no feed</h3>
+            <p>Agora o app mostra anúncios reais no feed, aceita mídia por arquivo e permite editar ou remover seus próprios anúncios.</p>
+          </article>
+          <article>
+            <span class="badge">Admin</span>
+            <h3>Moderação e verificado</h3>
+            <p>Painel admin, leitura de denúncias, revisão de anúncios/eventos e base para selo verificado em perfis elegíveis.</p>
+          </article>
+          <article>
+            <span class="badge">Configurações</span>
+            <h3>Notificações e localização</h3>
+            <p>As telas de configurações de notificações e localização foram liberadas para o usuário ajustar preferências.</p>
+          </article>
+          <article>
+            <span class="badge">Vendas</span>
+            <h3>Anúncio com WhatsApp</h3>
+            <p>Posts podem ser marcados como à venda, com telefone do vendedor, status vendido e aceite dos termos.</p>
+          </article>
+          <article>
+            <span class="badge">Crescimento</span>
+            <h3>Eventos, anúncios e top do mês</h3>
+            <p>Nova base para eventos da comunidade, anúncios gratuitos e destaques por curtidas reais.</p>
+          </article>
+          <article>
+            <span class="badge">1.5.4+5</span>
+            <h3>Portal de download e links compartilhados</h3>
+            <p>Site com download do APK, instalação, status, termos e página de post compartilhado.</p>
+          </article>
+          <article>
+            <span class="badge">Social</span>
+            <h3>DMs, stories e vídeos</h3>
+            <p>Mensagens diretas, stories, upload de vídeo e visualização de mídia no app.</p>
+          </article>
+          <article>
+            <span class="badge">Segurança</span>
+            <h3>Supabase com RLS e Storage protegido</h3>
+            <p>Policies, triggers, buckets e migrations para manter dados e uploads sob controle.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="status" aria-labelledby="status-title">
+        <div class="section-head">
+          <div>
+            <h2 id="status-title">Status do app</h2>
+            <p>Resumo rápido do que já está pronto no app.</p>
+          </div>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item"><span>APK Android</span><strong class="status-ok">Disponível</strong></div>
+          <div class="status-item"><span>Supabase Auth</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Feed e publicações</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Mapa e localização aproximada</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Notificações internas</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Vendas com WhatsApp</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Anúncios gratuitos no feed</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Editar/remover anúncio</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Apple Login</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Comentários avançados</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Aba Selos</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Zoom nas imagens</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Eventos e destaques do mês</span><strong class="status-ok">Implementado</strong></div>
+          <div class="status-item"><span>Admin e verificado</span><strong class="status-ok">Preparado</strong></div>
+          <div class="status-item"><span>Push com app fechado</span><strong>Base preparada</strong></div>
+        </div>
+      </section>
+
+      <section id="legal" aria-labelledby="legal-title">
+        <div class="section-head">
+          <div>
+            <h2 id="legal-title">Termos e privacidade</h2>
+            <p>Resumo público das regras principais do RareGister.</p>
+          </div>
+        </div>
+
+        <div class="legal-grid">
+          <article class="panel">
+            <span class="badge">Privacidade</span>
+            <h3>Localização aproximada</h3>
+            <p>
+              O RareGister não deve expor localização exata de avistamentos. Use cidade/UF
+              e evite divulgar endereço residencial, placas e dados sensíveis.
+            </p>
+          </article>
+          <article class="panel">
+            <span class="badge">Termos</span>
+            <h3>Uso responsável</h3>
+            <p>
+              Publique carros com respeito, sem expor pessoas ou propriedades privadas
+              indevidamente. Conteúdos denunciados podem ser revisados e removidos.
+            </p>
+          </article>
+          <article class="panel">
+            <span class="badge">Vendas</span>
+            <h3>Risco de negociação</h3>
+            <p>
+              O RareGister não se responsabiliza por danos financeiros relacionados à compra
+              e venda de veículos, pagamentos, documentos, entrega ou negociações fora do app.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <span>RareGister 1.5.4+5</span>
+        <p>Made by <a href="https://onvyk.vercel.app" target="_blank" class="footer-link">OnVyk</a></p>
+        <span>Android primeiro. iOS preparado para o futuro.</span>
+      </div>
+    </footer>
+
+    <script>
+      const path = window.location.pathname.replace(/\/+$/, "") || "/";
+      const match = path.match(/^\/posts\/([^/]+)$/);
+      const postId = match ? decodeURIComponent(match[1]) : "";
+      const authPath = ["/auth/callback", "/reset-password", "/confirm-email"].includes(path);
+      const appUrl = postId ? `raregister://posts/${postId}` : "raregister://feed";
+      let raregisterClient = null;
+      let currentUser = null;
+      let currentPost = null;
+      let likedByMe = false;
+
+      const openButtons = [
+        document.getElementById("openAppHero"),
+      ].filter(Boolean);
+
+      function openApp() {
+        window.location.href = appUrl;
+      }
+
+      openButtons.forEach((button) => button.addEventListener("click", openApp));
+      document.getElementById("openAppAfterAuth")?.addEventListener("click", openApp);
+
+      const previewCard = document.querySelector(".real-preview-card");
+      const previewTrack = previewCard?.querySelector(".real-shot-track, .mock-track");
+      previewCard?.querySelectorAll("[data-preview-dir]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!previewTrack) return;
+          const direction = Number(button.dataset.previewDir || 1);
+          previewTrack.scrollBy({
+            left: previewTrack.clientWidth * direction,
+            behavior: "smooth",
+          });
+        });
+      });
+
+      function getClient() {
+        if (raregisterClient) return raregisterClient;
+        const config = window.RAREGISTER_SITE_CONFIG;
+        if (!config || !config.supabaseUrl || !config.publishableKey || !window.supabase) {
+          return null;
+        }
+        raregisterClient = window.supabase.createClient(
+          config.supabaseUrl,
+          config.publishableKey,
+        );
+        return raregisterClient;
+      }
+
+      function friendlyMessage(error) {
+        const text = String(error?.message || error || "Não foi possível concluir agora.");
+        if (text.toLowerCase().includes("invalid login")) {
+          return "E-mail ou senha incorretos.";
+        }
+        if (text.toLowerCase().includes("email not confirmed")) {
+          return "Confirme seu e-mail antes de entrar.";
+        }
+        if (text.toLowerCase().includes("row-level security")) {
+          return "O Supabase bloqueou essa ação. Entre novamente e tente outra vez.";
+        }
+        return text;
+      }
+
+      function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+      }
+
+      function setAuthMessage(message, isError = false) {
+        const element = document.getElementById("authMessage");
+        if (!element) return;
+        element.textContent = message;
+        element.classList.toggle("error", isError);
+      }
+
+      function setCommentMessage(message, isError = false) {
+        const element = document.getElementById("commentMessage");
+        if (!element) return;
+        element.textContent = message;
+        element.classList.toggle("error", isError);
+      }
+
+      function updateInteractionUi() {
+        const likeButton = document.getElementById("likeButton");
+        const commentButton = document.getElementById("commentButton");
+        const authBox = document.getElementById("authBox");
+        const logoutButton = document.getElementById("logoutButton");
+        const loggedIn = Boolean(currentUser);
+
+        if (likeButton) {
+          likeButton.textContent = likedByMe ? "Descurtir" : "Curtir";
+          likeButton.classList.toggle("liked", likedByMe);
+        }
+        if (commentButton) {
+          commentButton.textContent = loggedIn ? "Comentar" : "Entrar para comentar";
+        }
+        if (authBox) authBox.classList.toggle("hidden", loggedIn);
+        if (logoutButton) logoutButton.style.display = loggedIn ? "" : "none";
+        if (loggedIn) {
+          setAuthMessage(`Logado como ${currentUser.email}.`);
+        }
+      }
+
+      function requireLogin(action) {
+        const authBox = document.getElementById("authBox");
+        authBox?.classList.remove("hidden");
+        setAuthMessage(`Entre para ${action}.`, true);
+        document.getElementById("authEmail")?.focus();
+      }
+
+      function renderPostMedia(items, title) {
+        const frame = document.getElementById("postMediaFrame");
+        const thumbs = document.getElementById("postThumbs");
+        frame.innerHTML = "";
+        thumbs.innerHTML = "";
+
+        const mediaItems = items && items.length ? items : [{ url: "/logo-png.png", media_type: "image" }];
+
+        function show(item, button) {
+          frame.innerHTML = "";
+          if (item.media_type === "video") {
+            const video = document.createElement("video");
+            video.src = item.url;
+            video.controls = true;
+            video.playsInline = true;
+            video.poster = "/logo-png.png";
+            frame.appendChild(video);
+          } else {
+            const image = document.createElement("img");
+            image.src = item.url || "/logo-png.png";
+            image.alt = title || "Carro publicado no RareGister";
+            frame.appendChild(image);
+          }
+          thumbs.querySelectorAll("button").forEach((thumb) => thumb.classList.remove("active"));
+          if (button) button.classList.add("active");
+        }
+
+        mediaItems.forEach((item, index) => {
+          if (mediaItems.length === 1) {
+            show(item);
+            return;
+          }
+          const button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("aria-label", `Abrir mídia ${index + 1}`);
+          if (item.media_type === "video") {
+            button.textContent = "Vídeo";
+          } else {
+            const image = document.createElement("img");
+            image.src = item.url || "/logo-png.png";
+            image.alt = "";
+            button.appendChild(image);
+          }
+          button.addEventListener("click", () => show(item, button));
+          thumbs.appendChild(button);
+          if (index === 0) show(item, button);
+        });
+      }
+
+      function setActiveNav() {
+        document.querySelectorAll(".nav-links a").forEach((link) => {
+          if (link.getAttribute("href") === window.location.hash) {
+            link.classList.add("active");
+          }
+        });
+      }
+
+      function renderComments(items) {
+        const list = document.getElementById("commentList");
+        if (!list) return;
+        list.innerHTML = "";
+        if (!items || items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "message";
+          empty.textContent = "Ainda não há comentários.";
+          list.appendChild(empty);
+          return;
+        }
+        items.forEach((item) => {
+          const row = document.createElement("article");
+          row.className = "comment-item";
+          const author = document.createElement("strong");
+          const profile = item.profiles;
+          author.textContent =
+            profile?.display_name || (profile?.username ? `@${profile.username}` : "Usuário");
+          const body = document.createElement("p");
+          body.textContent = item.body || "";
+          row.appendChild(author);
+          row.appendChild(body);
+          list.appendChild(row);
+        });
+      }
+
+      async function loadComments() {
+        if (!postId) return;
+        const client = getClient();
+        if (!client) return;
+        const { data, error } = await client
+          .from("comments")
+          .select("id,body,created_at,user_id,profiles(username,display_name,avatar_url)")
+          .eq("post_id", postId)
+          .order("created_at", { ascending: true });
+        if (error) {
+          setCommentMessage(friendlyMessage(error), true);
+          return;
+        }
+        renderComments(data || []);
+      }
+
+      async function loadLikeState() {
+        const client = getClient();
+        if (!client || !currentUser || !postId) {
+          likedByMe = false;
+          updateInteractionUi();
+          return;
+        }
+        const { data, error } = await client
+          .from("likes")
+          .select("post_id")
+          .eq("post_id", postId)
+          .eq("user_id", currentUser.id)
+          .maybeSingle();
+        likedByMe = !error && Boolean(data);
+        updateInteractionUi();
+      }
+
+      async function refreshPostCounts() {
+        const client = getClient();
+        if (!client || !postId) return;
+        const { data } = await client
+          .from("posts")
+          .select("likes_count,comments_count")
+          .eq("id", postId)
+          .maybeSingle();
+        if (data) {
+          currentPost = { ...(currentPost || {}), ...data };
+          setText("likeCount", `${data.likes_count || 0} curtidas`);
+          setCommentMessage(`${data.comments_count || 0} comentários.`);
+        }
+      }
+
+      async function toggleLike() {
+        if (!currentUser) {
+          requireLogin("curtir");
+          return;
+        }
+        const client = getClient();
+        if (!client || !postId) return;
+        const likeButton = document.getElementById("likeButton");
+        if (likeButton) likeButton.disabled = true;
+        const query = likedByMe
+          ? client.from("likes").delete().eq("post_id", postId).eq("user_id", currentUser.id)
+          : client.from("likes").insert({ post_id: postId, user_id: currentUser.id });
+        const { error } = await query;
+        if (likeButton) likeButton.disabled = false;
+        if (error) {
+          setAuthMessage(friendlyMessage(error), true);
+          return;
+        }
+        likedByMe = !likedByMe;
+        updateInteractionUi();
+        await refreshPostCounts();
+      }
+
+      async function submitComment() {
+        if (!currentUser) {
+          requireLogin("comentar");
+          return;
+        }
+        const client = getClient();
+        const bodyField = document.getElementById("commentBody");
+        const body = bodyField?.value.trim() || "";
+        if (!body) {
+          setCommentMessage("Escreva um comentário antes de enviar.", true);
+          return;
+        }
+        const button = document.getElementById("commentButton");
+        if (button) button.disabled = true;
+        const { error } = await client
+          .from("comments")
+          .insert({ post_id: postId, user_id: currentUser.id, body });
+        if (button) button.disabled = false;
+        if (error) {
+          setCommentMessage(friendlyMessage(error), true);
+          return;
+        }
+        bodyField.value = "";
+        setCommentMessage("Comentário enviado.");
+        await loadComments();
+        await refreshPostCounts();
+      }
+
+      async function login() {
+        const client = getClient();
+        if (!client) {
+          setAuthMessage("Supabase não está configurado no site.", true);
+          return;
+        }
+        const email = document.getElementById("authEmail")?.value.trim() || "";
+        const password = document.getElementById("authPassword")?.value || "";
+        if (!email || !password) {
+          setAuthMessage("Informe e-mail e senha.", true);
+          return;
+        }
+        const button = document.getElementById("loginButton");
+        if (button) button.disabled = true;
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (button) button.disabled = false;
+        if (error) {
+          setAuthMessage(friendlyMessage(error), true);
+          return;
+        }
+        currentUser = data.user;
+        setAuthMessage(`Logado como ${currentUser.email}.`);
+        await loadLikeState();
+      }
+
+      async function logout() {
+        const client = getClient();
+        if (!client) return;
+        await client.auth.signOut();
+        currentUser = null;
+        likedByMe = false;
+        setAuthMessage("Você saiu da conta.");
+        updateInteractionUi();
+      }
+
+      async function restoreSession() {
+        const client = getClient();
+        if (!client) {
+          updateInteractionUi();
+          return;
+        }
+        const { data } = await client.auth.getSession();
+        currentUser = data.session?.user || null;
+        updateInteractionUi();
+        await loadLikeState();
+      }
+
+      function authHashParams() {
+        return new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      }
+
+      function authQueryParams() {
+        return new URLSearchParams(window.location.search);
+      }
+
+      function setAuthPage(title, status, badge = "Conta RareGister") {
+        setText("auth-title", title);
+        setText("authStatus", status);
+        setText("authBadge", badge);
+      }
+
+      function setResetMessage(message, isError = false) {
+        const element = document.getElementById("resetMessage");
+        if (!element) return;
+        element.textContent = message;
+        element.classList.toggle("error", isError);
+      }
+
+      async function saveNewPassword() {
+        const client = getClient();
+        if (!client) {
+          setResetMessage("Supabase não está configurado no site.", true);
+          return;
+        }
+        const password = document.getElementById("newPassword")?.value || "";
+        const confirmation = document.getElementById("confirmPassword")?.value || "";
+        if (password.length < 8) {
+          setResetMessage("A senha precisa ter pelo menos 8 caracteres.", true);
+          return;
+        }
+        if (password !== confirmation) {
+          setResetMessage("As senhas não são iguais.", true);
+          return;
+        }
+        const button = document.getElementById("savePasswordButton");
+        if (button) button.disabled = true;
+        const { error } = await client.auth.updateUser({ password });
+        if (button) button.disabled = false;
+        if (error) {
+          setResetMessage(friendlyMessage(error), true);
+          return;
+        }
+        setAuthPage(
+          "Senha atualizada",
+          "Sua senha foi redefinida. Agora você já pode entrar no RareGister.",
+          "Tudo certo",
+        );
+        document.getElementById("passwordResetBox")?.classList.add("hidden");
+      }
+
+      async function handleAuthRoute() {
+        if (!authPath) return;
+        document.body.classList.add("auth-route");
+        const client = getClient();
+        if (!client) {
+          setAuthPage(
+            "Configuração ausente",
+            "O site precisa do site-config.js para concluir confirmação de e-mail e recuperação de senha.",
+            "Atenção",
+          );
+          return;
+        }
+
+        const hash = authHashParams();
+        const query = authQueryParams();
+        const error = hash.get("error_description") || query.get("error_description");
+        if (error) {
+          setAuthPage("Link inválido", decodeURIComponent(error), "Erro");
+          return;
+        }
+
+        const { data } = await client.auth.getSession();
+        const session = data.session;
+        if (path === "/reset-password" || hash.get("type") === "recovery") {
+          if (!session) {
+            setAuthPage(
+              "Link de recuperação aberto",
+              "Se a área de nova senha não aparecer, peça outro e-mail de redefinição. O link pode ter expirado ou já ter sido usado.",
+              "Nova senha",
+            );
+          } else {
+            setAuthPage(
+              "Redefinir senha",
+              "Link confirmado. Agora escolha uma nova senha para sua conta RareGister.",
+              "Nova senha",
+            );
+          }
+          document.getElementById("passwordResetBox")?.classList.remove("hidden");
+          return;
+        }
+
+        setAuthPage(
+          "E-mail confirmado",
+          "Sua conta foi confirmada. Você já pode entrar no RareGister pelo app ou pelo site.",
+          "Confirmado",
+        );
+      }
+
+      async function updateApkMeta() {
+        try {
+          const response = await fetch("/RareGister.apk", { method: "HEAD" });
+          const size = Number(response.headers.get("content-length") || 0);
+          const modified = response.headers.get("last-modified");
+          if (size) {
+            document.getElementById("apkSize").textContent =
+              `${(size / 1024 / 1024).toFixed(1)} MB`;
+          }
+          if (modified) {
+            document.getElementById("apkUpdated").textContent =
+              new Date(modified).toLocaleDateString("pt-BR");
+          }
+        } catch (_) {
+          // Static hosting may omit HEAD metadata. The download still works.
+        }
+      }
+
+      async function loadPostPreview() {
+        if (!postId) return;
+        document.body.classList.add("post-route");
+        document.getElementById("postPreview").classList.add("visible");
+        document.getElementById("postWhatsApp").style.display = "none";
+
+        const client = getClient();
+        if (!client) {
+          document.getElementById("postTitle").textContent =
+            "Publicação não configurada";
+          document.getElementById("postBody").textContent =
+            "O site precisa do site-config.js com a URL e a publishable key do Supabase para mostrar posts sem instalar o app.";
+          renderPostMedia([], "RareGister");
+          return;
+        }
+
+        try {
+          const { data: post, error } = await client
+            .from("posts")
+            .select("id,make,model,year,category,rarity,city,state,description,is_for_sale,is_sold,sale_phone,likes_count,comments_count,post_images(url,media_type)")
+            .eq("id", postId)
+            .maybeSingle();
+          if (error) throw error;
+          if (!post) return;
+          currentPost = post;
+
+          const title = [post.make, post.model, post.year].filter(Boolean).join(" ");
+          document.getElementById("postTitle").textContent = title || "Publicação RareGister";
+          document.getElementById("postBadge").textContent =
+            [post.category, post.rarity].filter(Boolean).join(" • ") || "RareGister";
+          document.getElementById("postBody").textContent =
+            post.description ||
+            [post.city, post.state].filter(Boolean).join(", ") ||
+            "Post público do RareGister. Abra o app para curtir, comentar ou salvar.";
+
+          renderPostMedia(post.post_images || [], title);
+          setText("likeCount", `${post.likes_count || 0} curtidas`);
+          setCommentMessage(`${post.comments_count || 0} comentários.`);
+          await loadComments();
+          await restoreSession();
+
+          const sale = document.getElementById("postSale");
+          const whatsapp = document.getElementById("postWhatsApp");
+          if (post.is_for_sale) {
+            sale.classList.add("visible");
+            sale.textContent = post.is_sold
+              ? "Vendido. O dono marcou este carro como vendido."
+              : "À venda. Abra no app ou chame o vendedor no WhatsApp.";
+            const digits = String(post.sale_phone || "").replace(/\D/g, "");
+            if (!post.is_sold && digits.length >= 10) {
+              const phone = digits.startsWith("55") ? digits : `55${digits}`;
+              const text = encodeURIComponent(
+                `Olá, vi seu ${title || "carro"} no RareGister, poderíamos negociar?`,
+              );
+              whatsapp.href = `https://wa.me/${phone}?text=${text}`;
+              whatsapp.style.display = "";
+            }
+          }
+        } catch (_) {
+          document.getElementById("postTitle").textContent =
+            "Não foi possível carregar o post";
+          document.getElementById("postBody").textContent =
+            "O link existe, mas o site não conseguiu buscar os dados públicos agora. Tente novamente em instantes.";
+          renderPostMedia([], "RareGister");
+        }
+      }
+
+      setActiveNav();
+      document.getElementById("likeButton")?.addEventListener("click", toggleLike);
+      document.getElementById("commentButton")?.addEventListener("click", submitComment);
+      document.getElementById("loginButton")?.addEventListener("click", login);
+      document.getElementById("logoutButton")?.addEventListener("click", logout);
+      document.getElementById("savePasswordButton")?.addEventListener("click", saveNewPassword);
+      updateApkMeta();
+      handleAuthRoute();
+      loadPostPreview();
+    </script>
+  </body>
+</html>

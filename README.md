@@ -1,4 +1,4 @@
-﻿
+
 # RareGister
 
 ### Every car has a story. Capture yours.
@@ -6,6 +6,18 @@
 **RareGister is a platform built for people who share a passion for cars and the excitement of spotting them in the real world.**
 
 From everyday discoveries to extraordinary automotive sightings, RareGister gives car enthusiasts a place to record and preserve the vehicles they encounter.
+
+---
+
+## App Preview
+
+Discover the RareGister experience.
+
+<p align="center">
+  <img src="screenshots/preview-1.jpeg" width="30%" />
+  <img src="screenshots/preview-2.jpeg" width="30%" />
+  <img src="screenshots/preview-3.jpeg" width="30%" />
+</p>
 
 ---
 

@@ -1,42 +1,43 @@
-# Política de Segurança — RareGister
 
-A segurança da comunidade e dos dados do RareGister é levada a sério. Se você encontrar uma vulnerabilidade, **não abra uma issue pública**.
+# Security Policy — RareGister
 
-## Versões suportadas
+The security of the RareGister community and its data is taken seriously. If you discover a vulnerability, **please do not open a public issue**.
 
-| Versão | Suporte de segurança |
+## Supported Versions
+
+| Version | Security Support |
 |---|---|
-| Branch `main` e última Release publicada | Sim |
-| Versões antigas / APKs de debug antigos | Não |
+| `main` branch and latest published Release | Yes |
+| Older versions / outdated debug APKs | No |
 
-## Como reportar uma vulnerabilidade
+## Reporting a Vulnerability
 
-1. **Preferencial (privado no GitHub):** use a aba **Security → Advisories → Report a vulnerability** deste repositório.
-2. **Alternativo (e-mail):** envie para `raphael.palhares1006@gmail.com` com o assunto `[SECURITY] RareGister - resumo curto`.
+1. **Preferred (private GitHub report):** use the **Security → Advisories → Report a vulnerability** tab in this repository.
+2. **Alternative (email):** send an email to `raphael.palhares1006@gmail.com` with the subject `[SECURITY] RareGister - short summary`.
 
-Inclua, se possível:
+If possible, include:
 
-- Tela, endpoint, tabela/RPC do Supabase ou arquivo envolvido;
-- Passos para reproduzir (usando apenas contas de teste próprias);
-- Impacto esperado e capturas ou logs sem dados pessoais de terceiros.
+- The screen, endpoint, Supabase table/RPC, or file involved;
+- Steps to reproduce (using only your own test accounts);
+- Expected impact and screenshots or logs without third-party personal data.
 
-## Prazo de resposta
+## Response Timeline
 
-- **Confirmação inicial:** até 72 horas.
-- **Avaliação e plano de correção:** até 7 dias corridos, conforme a gravidade.
-- **Divulgação coordenada:** pedimos que aguarde a correção antes de publicar detalhes técnicos.
+- **Initial acknowledgment:** within 72 hours.
+- **Assessment and remediation plan:** within 7 calendar days, depending on severity.
+- **Coordinated disclosure:** we ask that you wait until the vulnerability has been fixed before publishing technical details.
 
-## O que está no escopo
+## Scope
 
-- Falhas de Row Level Security (RLS) no Supabase (leitura, edição ou exclusão de dados de outros usuários);
-- Manipulação indevida de XP, nível, contadores ou notificações fora das triggers;
-- Bypass de regras de Storage nos buckets `avatars`, `post-images` e `stories` (upload fora de `USER_UUID/...`);
-- Vazamento de localização exata do avistamento (o app deve armazenar apenas localização aproximada);
-- Exposição de `service_role`, chaves privadas do Firebase ou segredos OAuth no app ou no repositório;
-- Falhas em deep links (`raregister://`) ou nas páginas em `netlify-link-site`.
+- Supabase Row Level Security (RLS) vulnerabilities (unauthorized reading, editing, or deletion of other users' data);
+- Unauthorized manipulation of XP, levels, counters, or notifications outside their designated triggers;
+- Storage bucket rule bypasses involving `avatars`, `post-images`, and `stories` (uploads outside `USER_UUID/...`);
+- Exposure of exact sighting locations (the app should store approximate locations only);
+- Exposure of `service_role`, private Firebase keys, or OAuth secrets in the app or repository;
+- Deep link vulnerabilities (`raregister://`) or vulnerabilities in pages hosted under `netlify-link-site`.
 
-## Fora do escopo
+## Out of Scope
 
-- Uso da chave pública (`SUPABASE_PUBLISHABLE_KEY` / `anon`) no app Flutter, pois ela é pública por design e protegida por RLS;
-- Relatórios automatizados sem prova de impacto real;
-- Testes de negação de serviço (DoS), spam ou engenharia social contra usuários.
+- Use of the public key (`SUPABASE_PUBLISHABLE_KEY` / `anon`) in the Flutter app, as it is public by design and protected by RLS;
+- Automated reports without evidence of real-world impact;
+- Denial-of-service (DoS) testing, spam, or social engineering attacks targeting users.

@@ -65,7 +65,4 @@ Whether you're an experienced spotter or someone who simply loves cars, there's 
   Made for car enthusiasts, by car enthusiasts.
 </p>
 ---
-<p align="center">
-  Made for car enthusiasts, by car enthusiasts.
-</p>
->>>>>>> 1f128be (feat: add multilingual support, Windows support and UI improvements)
+

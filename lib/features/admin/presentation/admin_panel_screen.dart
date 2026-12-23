@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -107,7 +108,7 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen> {
           ...dashboard.reports.map(_reportCard),
         const SizedBox(height: 22),
         _SectionHeader(
-          title: 'Anúncios',
+          title: context.l10n.ads,
           actionLabel: 'Abrir área',
           onAction: () => context.push('/boosts'),
         ),
@@ -138,7 +139,9 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen> {
   }
 
   Widget _reportCard(AdminReport report) {
-    final date = DateFormat('dd/MM HH:mm').format(report.createdAt.toLocal());
+    final date = DateFormat.Md(Localizations.localeOf(context).toString())
+        .add_jm()
+        .format(report.createdAt.toLocal());
     return _AdminCard(
       icon: Icons.report_gmailerrorred_outlined,
       title: report.postTitle,
@@ -189,7 +192,8 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen> {
   }
 
   Widget _boostCard(AdminBoost boost) {
-    final expires = DateFormat('dd/MM/yyyy').format(boost.expiresAt.toLocal());
+    final expires = DateFormat.yMd(Localizations.localeOf(context).toString())
+        .format(boost.expiresAt.toLocal());
     return _AdminCard(
       icon: Icons.campaign_outlined,
       title: boost.title,
@@ -228,8 +232,9 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen> {
   }
 
   Widget _eventCard(AdminEvent event) {
-    final starts =
-        DateFormat('dd/MM/yyyy HH:mm').format(event.startsAt.toLocal());
+    final starts = DateFormat.yMd(Localizations.localeOf(context).toString())
+        .add_jm()
+        .format(event.startsAt.toLocal());
     return _AdminCard(
       icon: Icons.event_available_outlined,
       title: event.title,
@@ -245,7 +250,7 @@ class _AdminPanelScreenState extends ConsumerState<AdminPanelScreen> {
         _ActionButton(
           busy: _busyAction == 'cancel:${event.id}',
           icon: Icons.event_busy_outlined,
-          label: 'Cancelar',
+          label: context.l10n.cancel,
           onPressed: () => _runAction(
             'cancel:${event.id}',
             () => ref.read(adminRepositoryProvider).cancelEvent(event.id),
@@ -462,8 +467,8 @@ class _StatsGrid extends StatelessWidget {
         _StatTile(label: 'Usuários', value: stats.users),
         _StatTile(label: 'Posts ativos', value: stats.posts),
         _StatTile(label: 'Denúncias', value: stats.openReports),
-        _StatTile(label: 'Anúncios', value: stats.activeBoosts),
-        _StatTile(label: 'Eventos', value: stats.upcomingEvents),
+        _StatTile(label: context.l10n.ads, value: stats.activeBoosts),
+        _StatTile(label: context.l10n.events, value: stats.upcomingEvents),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +15,7 @@ class SavedPostsScreen extends ConsumerWidget {
     final saved = ref.watch(savedPostsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Publicações salvas'),
+        title: Text(context.l10n.saved),
         actions: const [FeedHomeButton()],
       ),
       body: saved.when(

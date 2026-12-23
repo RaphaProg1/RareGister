@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,7 +125,7 @@ class _SightingsMapScreenState extends ConsumerState<SightingsMapScreen> {
       context: context,
       builder: (_) => ListTile(
         title: Text(post.title),
-        subtitle: const Text('Localização aproximada'),
+        subtitle: Text(context.l10n.approxLocation),
         trailing: const Icon(Icons.arrow_forward_rounded),
         onTap: () {
           Navigator.of(context).pop();

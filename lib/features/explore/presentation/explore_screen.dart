@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
@@ -55,7 +56,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final users = ref.watch(exploreUsersProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explorar'),
+        title: Text(context.l10n.explore),
         actions: const [FeedHomeButton()],
       ),
       body: Column(
@@ -65,7 +66,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: TextField(
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search_rounded),
-                labelText: 'Marca, modelo ou termo',
+                hintText: 'Marca, modelo ou termo',
               ),
               onChanged: (value) {
                 _debounce?.cancel();
@@ -76,22 +77,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
           SizedBox(
-            height: 42,
+            height: 52,
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
               children: [
                 DropdownButton<String?>(
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(12),
                   value: ref.watch(exploreCategoryProvider),
-                  hint: const Text('Categoria'),
+                  hint: Text(context.l10n.category),
                   items: <String?>[null, ...AppConstants.carCategories]
                       .map(
                         (value) => DropdownMenuItem(
                           value: value,
                           child: Text(
-                            value == null
-                                ? 'Todas'
-                                : AppConstants.categoryLabel(value),
+                            value == null ? 'Todas' : context.carLabel(value),
                           ),
                         ),
                       )
@@ -101,16 +102,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ),
                 const SizedBox(width: 12),
                 DropdownButton<String?>(
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(12),
                   value: ref.watch(exploreRarityProvider),
-                  hint: const Text('Raridade'),
+                  hint: Text(context.l10n.rarity),
                   items: <String?>[null, ...AppConstants.rarities]
                       .map(
                         (value) => DropdownMenuItem(
                           value: value,
                           child: Text(
-                            value == null
-                                ? 'Todas'
-                                : AppConstants.rarityLabel(value),
+                            value == null ? 'Todas' : context.carLabel(value),
                           ),
                         ),
                       )
@@ -150,14 +151,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                             ),
                           )
                         : SliverPadding(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(10),
                             sliver: SliverGrid(
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                childAspectRatio: .64,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
+                                childAspectRatio: .72,
+                                crossAxisSpacing: 6,
+                                mainAxisSpacing: 8,
                               ),
                               delegate: SliverChildBuilderDelegate(
                                 (_, index) => PostCard(

@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,7 +55,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authRepositoryProvider).signInWithGoogle();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Conclua o login no navegador.')),
+        SnackBar(content: Text(context.l10n.browserSignIn)),
       );
     } on AppException catch (error) {
       if (!mounted) return;
@@ -73,8 +74,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authRepositoryProvider).signInWithApple();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Conclua o login com Apple no navegador.')),
+        SnackBar(content: Text(context.l10n.browserSignIn)),
       );
     } on AppException catch (error) {
       if (!mounted) return;
@@ -93,12 +93,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: context.l10n.back,
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/onboarding'),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text('Entrar'),
+        title: Text(context.l10n.signIn),
       ),
       body: SafeArea(
         child: Form(
@@ -107,25 +107,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Acesse sua garagem rara',
+                context.l10n.garage,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 24),
               TextFormField(
                 controller: _email,
-                validator: Validators.email,
+                validator: (value) => Validators.email(value, context.l10n),
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'E-mail'),
+                decoration: InputDecoration(labelText: context.l10n.email),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _password,
-                validator: Validators.password,
+                validator: (value) => Validators.password(value, context.l10n),
                 obscureText: _obscure,
                 decoration: InputDecoration(
-                  labelText: 'Senha',
+                  labelText: context.l10n.password,
                   suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Mostrar senha' : 'Ocultar senha',
+                    tooltip: _obscure
+                        ? context.l10n.showPassword
+                        : context.l10n.hidePassword,
                     onPressed: () => setState(() => _obscure = !_obscure),
                     icon: Icon(
                       _obscure
@@ -136,14 +138,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () => context.go('/forgot-password'),
-                  child: const Text('Esqueci minha senha'),
+                  child: Text(context.l10n.forgot),
                 ),
               ),
               PrimaryActionButton(
-                label: 'Entrar',
+                label: context.l10n.signIn,
                 loading: loading,
                 onPressed: busy ? null : _submit,
                 icon: Icons.login_rounded,
@@ -155,7 +157,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'ou',
+                      context.l10n.or,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -172,7 +174,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.account_circle_rounded),
-                label: const Text('Entrar com Google'),
+                label: Text(context.l10n.continueGoogle),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -184,12 +186,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.apple),
-                label: const Text('Entrar com Apple'),
+                label: Text(context.l10n.continueApple),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/register'),
-                child: const Text('Criar uma conta'),
+                child: Text(context.l10n.createAccount),
               ),
             ],
           ),

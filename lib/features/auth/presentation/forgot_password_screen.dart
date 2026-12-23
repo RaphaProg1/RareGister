@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,9 +43,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Se o e-mail existir, enviaremos o link. Confira entrada, spam e promoções; o Gmail pode atrasar alguns minutos.',
+          context.l10n.recoverySent,
         ),
       ),
     );
@@ -55,7 +56,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final loading = ref.watch(authActionProvider).isLoading;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Recuperar senha'),
+        title: Text(context.l10n.recover),
         actions: const [FeedHomeButton()],
       ),
       body: Form(
@@ -63,18 +64,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'Informe o e-mail da sua conta para receber o link de recuperação.',
+            Text(
+              context.l10n.recoverHelp,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _email,
-              validator: Validators.email,
-              decoration: const InputDecoration(labelText: 'E-mail'),
+              validator: (value) => Validators.email(value, context.l10n),
+              decoration: InputDecoration(labelText: context.l10n.email),
             ),
             const SizedBox(height: 20),
             PrimaryActionButton(
-              label: 'Enviar link',
+              label: context.l10n.sendLink,
               loading: loading,
               onPressed: _submit,
               icon: Icons.mark_email_read_outlined,

@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -123,7 +124,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.attach_file_rounded),
-              title: const Text('Arquivo'),
+              title: Text(context.l10n.file),
               subtitle: const Text('Imagem, vídeo, PDF ou TXT até 25 MB'),
               onTap: () => Navigator.pop(context, _AttachmentAction.file),
             ),
@@ -218,7 +219,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: profile.maybeWhen(
           data: (value) => Text('@${value.username}'),
-          orElse: () => const Text('Mensagem'),
+          orElse: () => Text(context.l10n.message),
         ),
         actions: const [FeedHomeButton()],
       ),
@@ -254,8 +255,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         bottom: 4,
                       ),
                       child: Align(
-                        alignment:
-                            mine ? Alignment.centerRight : Alignment.centerLeft,
+                        alignment: mine
+                            ? AlignmentDirectional.centerEnd
+                            : AlignmentDirectional.centerStart,
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             maxWidth: MediaQuery.sizeOf(context).width * 0.78,
@@ -303,15 +305,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           maxLines: 4,
                           maxLength: 1000,
                           textInputAction: TextInputAction.newline,
-                          decoration: const InputDecoration(
-                            hintText: 'Mensagem',
+                          decoration: InputDecoration(
+                            hintText: context.l10n.message,
                             counterText: '',
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       IconButton.filled(
-                        tooltip: 'Enviar',
+                        tooltip: context.l10n.send,
                         onPressed: canSend ? _send : null,
                         icon: _sending
                             ? const SizedBox.square(

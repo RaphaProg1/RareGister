@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +8,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../features/posts/data/post_providers.dart';
 import '../../features/posts/domain/post.dart';
-import '../constants/app_constants.dart';
 import '../theme/app_theme.dart';
 import '../utils/error_messages.dart';
 import '../utils/share_links.dart';
@@ -38,9 +38,8 @@ class _PostCardState extends ConsumerState<PostCard> {
   Widget build(BuildContext context) {
     final post = widget.post;
     final compact = widget.compact;
-    final date = DateFormat(
-      'dd/MM/yyyy',
-    ).format((post.sightedAt ?? post.createdAt).toLocal());
+    final date = DateFormat.yMd(Localizations.localeOf(context).toString())
+        .format((post.sightedAt ?? post.createdAt).toLocal());
     final profile = post.profile;
     final avatarUrl = profile?.avatarUrl;
     final username = profile?.username ?? 'raregister';
@@ -49,22 +48,68 @@ class _PostCardState extends ConsumerState<PostCard> {
       post.state,
     ].whereType<String>().where((value) => value.trim().isNotEmpty).join(', ');
 
+    if (compact) {
+      final theme = Theme.of(context);
+      return Material(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/posts/${post.id}'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _PostMediaCarousel(
+                  images: post.images,
+                  index: _mediaIndex,
+                  onChanged: (value) => setState(() => _mediaIndex = value),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(9),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(post.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 4),
+                    Text(context.carLabel(post.rarity), maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+                    const SizedBox(height: 4),
+                    Text('@$username', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, 12),
       child: Material(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: Theme.of(context).colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(0),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => context.push('/posts/${post.id}'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppTheme.panelHigh,
+                      radius: 20,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                       backgroundImage: avatarUrl == null || avatarUrl.isEmpty
                           ? null
                           : CachedNetworkImageProvider(avatarUrl),
@@ -117,7 +162,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                         ],
                       ),
                     ),
-                    _RarityBadge(label: AppConstants.rarityLabel(post.rarity)),
+                    _RarityBadge(label: context.carLabel(post.rarity)),
                     if (post.isForSale) ...[
                       const SizedBox(width: 6),
                       _SaleBadge(sold: post.isSold),
@@ -125,16 +170,22 @@ class _PostCardState extends ConsumerState<PostCard> {
                   ],
                 ),
               ),
-              AspectRatio(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(0),
+                  child: AspectRatio(
                 aspectRatio: 1,
                 child: _PostMediaCarousel(
                   images: post.images,
                   index: _mediaIndex,
                   onChanged: (value) => setState(() => _mediaIndex = value),
                 ),
+                  ),
+                ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(6, 4, 10, 12),
+                padding: const EdgeInsets.fromLTRB(8, 6, 10, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -166,7 +217,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                             icon: const Icon(Icons.chat_bubble_outline_rounded),
                           ),
                           IconButton(
-                            tooltip: 'Compartilhar',
+                            tooltip: context.l10n.share,
                             onPressed: () => Share.share(
                               ShareLinks.postText(
                                 title: post.title,
@@ -199,7 +250,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
-                          '${post.likesCount} curtidas',
+                          context.l10n.likeCount(post.likesCount),
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium
@@ -217,12 +268,12 @@ class _PostCardState extends ConsumerState<PostCard> {
                             TextSpan(
                               text: '${post.title} ',
                               style:
-                                  const TextStyle(fontWeight: FontWeight.w800),
+                                  const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             TextSpan(
                               text: post.description?.trim().isNotEmpty == true
                                   ? post.description!.trim()
-                                  : '${AppConstants.categoryLabel(post.category)} visto em $date',
+                                  : '${context.carLabel(post.category)} visto em $date',
                             ),
                           ],
                         ),
@@ -233,7 +284,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
-                          'Ver ${post.commentsCount} comentários',
+                          context.l10n.viewComments(post.commentsCount),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
@@ -242,14 +293,13 @@ class _PostCardState extends ConsumerState<PostCard> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        '${AppConstants.categoryLabel(post.category)} - $date',
+                        '${context.carLabel(post.category)} - $date',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Divider(height: 1),
             ],
           ),
         ),
@@ -273,7 +323,7 @@ class _PostMediaCarousel extends StatelessWidget {
   Widget build(BuildContext context) {
     if (images.isEmpty) {
       return Container(
-        color: AppTheme.panelHigh,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: const Icon(Icons.directions_car_filled_outlined, size: 56),
       );
     }
@@ -287,7 +337,7 @@ class _PostMediaCarousel extends StatelessWidget {
             final media = images[index];
             if (media.isVideo) {
               return Container(
-                color: AppTheme.panelHigh,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 child: const Stack(
                   alignment: Alignment.center,
                   children: [
@@ -337,7 +387,7 @@ class _PostMediaCarousel extends StatelessWidget {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -379,7 +429,7 @@ class _SaleBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = sold ? Theme.of(context).colorScheme.outline : AppTheme.neon;
+    final color = sold ? Theme.of(context).colorScheme.outline : Theme.of(context).colorScheme.primary;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
@@ -393,7 +443,7 @@ class _SaleBadge extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             color: color,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -421,7 +471,7 @@ class _RarityBadge extends StatelessWidget {
           style: const TextStyle(
             fontSize: 11,
             color: AppTheme.neon,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

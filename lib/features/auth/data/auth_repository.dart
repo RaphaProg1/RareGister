@@ -1,9 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/widgets.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/services/supabase_service.dart';
 
 class AuthRepository {
+  AuthRepository(this.locale);
+  final Locale Function() locale;
+  AppLocalizations get copy => lookupAppLocalizations(locale());
   static const _googleRedirectUrl = 'raregister://login-callback';
   static const _emailConfirmationRedirectUrl =
       'https://raregister.netlify.app/auth/callback';
@@ -36,6 +41,7 @@ class AuthRepository {
         password: password,
         emailRedirectTo: _emailConfirmationRedirectUrl,
         data: {
+          'ui_locale': locale().toLanguageTag(),
           'display_name': displayName.trim(),
           'username': username.trim().toLowerCase(),
         },
@@ -107,7 +113,7 @@ class AuthRepository {
     try {
       await _client.auth.resetPasswordForEmail(
         email.trim(),
-        redirectTo: _resetPasswordRedirectUrl,
+        redirectTo: Uri.parse(_resetPasswordRedirectUrl).replace(queryParameters: {'lang':locale().toLanguageTag()}).toString(),
       );
     } on AuthException catch (error) {
       throw AppException(_authMessage(error.message));

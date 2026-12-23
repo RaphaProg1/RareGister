@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,7 +62,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       await ref.read(authRepositoryProvider).signInWithGoogle();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Conclua o cadastro no navegador.')),
+        SnackBar(content: Text(context.l10n.browserSignup)),
       );
     } on AppException catch (error) {
       if (!mounted) return;
@@ -80,8 +81,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       await ref.read(authRepositoryProvider).signInWithApple();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Conclua o cadastro com Apple no navegador.'),
+        SnackBar(
+          content: Text(context.l10n.browserSignup),
         ),
       );
     } on AppException catch (error) {
@@ -103,11 +104,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Voltar',
+            tooltip: context.l10n.back,
             onPressed: () => context.go('/login'),
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-          title: const Text('Confirme seu e-mail'),
+          title: Text(context.l10n.confirmEmail),
         ),
         body: SafeArea(
           child: Padding(
@@ -118,22 +119,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const Icon(Icons.mark_email_read_rounded, size: 52),
                 const SizedBox(height: 20),
                 Text(
-                  'Enviamos um e-mail de confirmação',
+                  context.l10n.emailSent,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Abra a caixa de entrada de $confirmationEmail e toque no link para ativar sua conta RareGister.',
+                  context.l10n.activateEmail(confirmationEmail),
                 ),
                 const SizedBox(height: 24),
                 PrimaryActionButton(
-                  label: 'Voltar para o login',
+                  label: context.l10n.backLogin,
                   onPressed: () => context.go('/login'),
                   icon: Icons.arrow_back_rounded,
                 ),
                 TextButton(
                   onPressed: () => setState(() => _confirmationEmail = null),
-                  child: const Text('Corrigir e-mail'),
+                  child: Text(context.l10n.editEmail),
                 ),
               ],
             ),
@@ -144,12 +145,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: context.l10n.back,
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/onboarding'),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: const Text('Cadastro'),
+        title: Text(context.l10n.createAccount),
       ),
       body: Form(
         key: _formKey,
@@ -157,38 +158,38 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Crie seu perfil',
+              context.l10n.createProfile,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 20),
             TextFormField(
               controller: _name,
               validator: (v) => Validators.requiredText(v, 'nome', max: 60),
-              decoration: const InputDecoration(labelText: 'Nome de exibição'),
+              decoration: InputDecoration(labelText: context.l10n.displayName),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _username,
-              validator: Validators.username,
-              decoration: const InputDecoration(labelText: 'Nome de usuário'),
+              validator: (value) => Validators.username(value, context.l10n),
+              decoration: InputDecoration(labelText: context.l10n.username),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _email,
-              validator: Validators.email,
+              validator: (value) => Validators.email(value, context.l10n),
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'E-mail'),
+              decoration: InputDecoration(labelText: context.l10n.email),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _password,
-              validator: Validators.password,
+              validator: (value) => Validators.password(value, context.l10n),
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Senha'),
+              decoration: InputDecoration(labelText: context.l10n.password),
             ),
             const SizedBox(height: 20),
             PrimaryActionButton(
-              label: 'Criar conta',
+              label: context.l10n.createAccount,
               loading: loading,
               onPressed: busy ? null : _submit,
               icon: Icons.person_add_alt_1_rounded,
@@ -199,8 +200,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const Expanded(child: Divider()),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child:
-                      Text('ou', style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(context.l10n.or,
+                      style: Theme.of(context).textTheme.bodySmall),
                 ),
                 const Expanded(child: Divider()),
               ],
@@ -215,7 +216,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.account_circle_rounded),
-              label: const Text('Continuar com Google'),
+              label: Text(context.l10n.continueGoogle),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -227,12 +228,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.apple),
-              label: const Text('Continuar com Apple'),
+              label: Text(context.l10n.continueApple),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => context.go('/login'),
-              child: const Text('Já tenho conta'),
+              child: Text(context.l10n.alreadyAccount),
             ),
           ],
         ),

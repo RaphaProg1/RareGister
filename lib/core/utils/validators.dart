@@ -1,28 +1,32 @@
+import '../../l10n/generated/app_localizations.dart';
 import '../constants/app_constants.dart';
 
 class Validators {
   const Validators._();
 
-  static String? email(String? value) {
+  static String? email(String? value, [AppLocalizations? l]) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return 'Informe seu e-mail.';
+    if (text.isEmpty) return l?.enterEmail ?? 'Informe seu e-mail.';
     final ok = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text);
-    return ok ? null : 'Use um e-mail válido.';
+    return ok ? null : l?.invalidEmail ?? 'Use um e-mail válido.';
   }
 
-  static String? password(String? value) {
+  static String? password(String? value, [AppLocalizations? l]) {
     final text = value ?? '';
-    if (text.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+    if (text.length < 8) {
+      return l?.shortPassword ?? 'A senha precisa ter pelo menos 8 caracteres.';
+    }
     if (!RegExp(r'[A-Za-z]').hasMatch(text) || !RegExp(r'\d').hasMatch(text)) {
-      return 'Use letras e números na senha.';
+      return l?.mixedPassword ?? 'Use letras e números na senha.';
     }
     return null;
   }
 
-  static String? username(String? value) {
+  static String? username(String? value, [AppLocalizations? l]) {
     final text = value?.trim() ?? '';
     if (!RegExp(AppConstants.usernamePattern).hasMatch(text)) {
-      return 'Use 3 a 24 caracteres: letras, números, ponto ou underline.';
+      return l?.invalidUsername ??
+          'Use 3 a 24 caracteres: letras, números, ponto ou underline.';
     }
     return null;
   }

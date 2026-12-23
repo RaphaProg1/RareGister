@@ -37,6 +37,8 @@ import '../widgets/error_screen.dart';
 import '../widgets/home_shell.dart';
 import '../widgets/not_found_screen.dart';
 import '../widgets/splash_screen.dart';
+import '../../l10n/languages.dart';
+import '../../l10n/language_screen.dart';
 
 final authRouterNotifierProvider = Provider<AuthRouterNotifier>((ref) {
   final notifier = AuthRouterNotifier(ref.read(authSessionProvider));
@@ -65,6 +67,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final isAuthPath = {
         '/onboarding',
+        '/language',
         '/login',
         '/register',
         '/forgot-password',
@@ -86,10 +89,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!signedIn && !isAuthPath && !isPublicPostDetail) {
         return '/login?from=${Uri.encodeComponent(state.uri.toString())}';
       }
+      if (!signedIn &&
+          {'/login', '/register', '/onboarding'}.contains(path) &&
+          ref.read(languagePreference) == null) {
+        return Uri(
+            path: '/language',
+            queryParameters: {'next': state.uri.toString()}).toString();
+      }
       if (signedIn && isAuthPath && path != '/reset-password') return '/feed';
       return null;
     },
     routes: [
+      GoRoute(
+          path: '/language',
+          builder: (_, state) =>
+              LanguageScreen(next: state.uri.queryParameters['next'])),
+      GoRoute(
+          path: '/settings/language',
+          builder: (_, __) => const LanguageScreen()),
       GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
       GoRoute(path: '/config', builder: (_, __) => const ConfigMissingScreen()),
       GoRoute(

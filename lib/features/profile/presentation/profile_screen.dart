@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,13 +32,13 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Perfil'),
+        title: Text(context.l10n.profile),
         actions: [
           if (userId == null)
             IconButton(
               onPressed: () => context.push('/settings'),
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Configurações',
+              tooltip: context.l10n.settings,
             ),
           const FeedHomeButton(),
         ],
@@ -65,8 +66,8 @@ class ProfileScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CircleAvatar(
-                      radius: 42,
-                      backgroundColor: AppTheme.panelHigh,
+                      radius: 38,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                       backgroundImage: profile.avatarUrl?.isNotEmpty == true
                           ? CachedNetworkImageProvider(profile.avatarUrl!)
                           : null,
@@ -126,14 +127,14 @@ class ProfileScreen extends ConsumerWidget {
                     InkWell(
                       onTap: () => context.push('/u/${profile.id}/followers'),
                       child: _Count(
-                        label: 'Seguidores',
+                        label: context.l10n.followers,
                         value: profile.followersCount,
                       ),
                     ),
                     InkWell(
                       onTap: () => context.push('/u/${profile.id}/following'),
                       child: _Count(
-                        label: 'Seguindo',
+                        label: context.l10n.following,
                         value: profile.followingCount,
                       ),
                     ),
@@ -145,7 +146,7 @@ class ProfileScreen extends ConsumerWidget {
                   FilledButton.icon(
                     onPressed: () => context.push('/edit-profile'),
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Editar perfil'),
+                    label: Text(context.l10n.editProfile),
                   )
                 else if (viewer != null)
                   Row(
@@ -190,7 +191,7 @@ class ProfileScreen extends ConsumerWidget {
                             '/messages/${profile.id}',
                           ),
                           icon: const Icon(Icons.send_outlined),
-                          label: const Text('Mensagem'),
+                          label: Text(context.l10n.message),
                         ),
                       ),
                     ],
@@ -256,12 +257,12 @@ class _ProfileTabsState extends State<_ProfileTabs> {
           child: Row(
             children: [
               _TabButton(
-                label: 'Publicações',
+                label: context.l10n.posts,
                 selected: _tab == 0,
                 onTap: () => setState(() => _tab = 0),
               ),
               _TabButton(
-                label: 'Selos',
+                label: context.l10n.badges,
                 selected: _tab == 1,
                 onTap: () => setState(() => _tab = 1),
               ),
@@ -383,7 +384,7 @@ class _ProfilePostTile extends StatelessWidget {
       child: InkWell(
         onTap: () => context.push('/posts/${post.id}'),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(10),
           child: Stack(
             fit: StackFit.expand,
             children: [

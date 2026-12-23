@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 class AppTheme {
   const AppTheme._();
 
-  static const neon = Color(0xFF39FF88);
-  static const ink = Color(0xFF060908);
-  static const panel = Color(0xFF101614);
-  static const panelHigh = Color(0xFF18201D);
-  static const text = Color(0xFFEAF3EE);
-  static const muted = Color(0xFF97A49E);
+  static const neon = Color(0xFF39F58A);
+  static const ink = Color(0xFF09090B);
+  static const panel = Color(0xFF141416);
+  static const panelHigh = Color(0xFF19191C);
+  static const text = Color(0xFFF4F4F5);
+  static const muted = Color(0xFFA1A1AA);
   static const danger = Color(0xFFFF5D5D);
 
   static ThemeData get light {
@@ -22,13 +22,13 @@ class AppTheme {
 
     return _base(
       scheme: scheme,
-      scaffold: const Color(0xFFF6F8F7),
+      scaffold: const Color(0xFFF8F8FA),
       appBarBackground: Colors.white,
-      appBarForeground: const Color(0xFF111715),
-      inputFill: const Color(0xFFEAF0ED),
+      appBarForeground: const Color(0xFF18181B),
+      inputFill: const Color(0xFFFFFFFF),
       navBackground: Colors.white,
-      textColor: const Color(0xFF111715),
-      mutedColor: const Color(0xFF607068),
+      textColor: const Color(0xFF18181B),
+      mutedColor: const Color(0xFF71717A),
     );
   }
 
@@ -68,29 +68,41 @@ class AppTheme {
       brightness: scheme.brightness,
       scaffoldBackgroundColor: scaffold,
       colorScheme: scheme,
-      fontFamily: 'Roboto',
+      visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        toolbarHeight: 56,
         backgroundColor: appBarBackground,
         foregroundColor: appBarForeground,
       ),
       cardTheme: CardThemeData(
         color: scheme.surface,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
         filled: true,
         fillColor: inputFill,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: (scheme.brightness == Brightness.dark ? const Color(0xFF303036) : const Color(0xFFDADAE0))),
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: (scheme.brightness == Brightness.dark ? const Color(0xFF303036) : const Color(0xFFDADAE0))),
+        ),
+        labelStyle: TextStyle(color: mutedColor, fontSize: 14),
+        hintStyle: TextStyle(color: mutedColor, fontSize: 14),
+        floatingLabelStyle: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: neon, width: 1.3),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         errorMaxLines: 2,
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -102,19 +114,28 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: neon,
-          foregroundColor: Colors.black,
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
           minimumSize: const Size.fromHeight(50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: textColor,
+          side: BorderSide(color: scheme.outlineVariant),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: .5), thickness: 1),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: scheme.primary, foregroundColor: scheme.onPrimary, elevation: 0),
       textTheme: TextTheme(
         headlineMedium:
-            TextStyle(fontWeight: FontWeight.w900, color: textColor),
-        titleLarge: TextStyle(fontWeight: FontWeight.w800, color: textColor),
-        titleMedium: TextStyle(fontWeight: FontWeight.w800, color: textColor),
-        bodyMedium: TextStyle(color: textColor),
+            TextStyle(fontWeight: FontWeight.w700, color: textColor),
+        titleLarge: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -.6, color: textColor),
+        titleMedium: TextStyle(fontWeight: FontWeight.w600, color: textColor),
+        bodyMedium: TextStyle(color: textColor, letterSpacing: 0, height: 1.35),
         bodySmall: TextStyle(color: mutedColor),
       ),
     );

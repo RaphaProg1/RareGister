@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../l10n/languages.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/services/local_notification_service.dart';
 import '../../../core/theme/theme_mode_provider.dart';
@@ -24,71 +25,75 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Configurações'),
+        title: Text(context.l10n.settings),
         actions: const [FeedHomeButton()],
       ),
       body: ListView(
         children: [
           ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(context.l10n.language),
+            onTap: () => context.push('/settings/language'),
+          ),
+          ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Editar perfil'),
+            title: Text(context.l10n.editProfile),
             onTap: () => context.push('/edit-profile'),
           ),
           ListTile(
             leading: const Icon(Icons.bookmark_border),
-            title: const Text('Publicações salvas'),
+            title: Text(context.l10n.saved),
             onTap: () => context.push('/saved'),
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_customize_outlined),
-            title: const Text('Central RareGister'),
-            subtitle: const Text('Novidades, guia rápido e status do app.'),
+            title: Text(context.l10n.hub),
+            subtitle: Text(context.l10n.hubInfo),
             onTap: () => context.push('/central'),
           ),
           ListTile(
             leading: const Icon(Icons.event_available_outlined),
-            title: const Text('Eventos'),
-            subtitle: const Text('Criar e descobrir encontros automotivos.'),
+            title: Text(context.l10n.events),
+            subtitle: Text(context.l10n.eventInfo),
             onTap: () => context.push('/events'),
           ),
           ListTile(
             leading: const Icon(Icons.campaign_outlined),
-            title: const Text('Anúncios e turbinamentos'),
-            subtitle: const Text('Gratuito por enquanto.'),
+            title: Text(context.l10n.adsBoosts),
+            subtitle: Text(context.l10n.freeNow),
             onTap: () => context.push('/boosts'),
           ),
           if (isAdmin)
             ListTile(
               leading: const Icon(Icons.admin_panel_settings_outlined),
-              title: const Text('Painel de admin'),
-              subtitle: const Text('Status, atalhos e moderação do app.'),
+              title: Text(context.l10n.adminPanel),
+              subtitle: Text(context.l10n.adminInfo),
               onTap: () => context.push('/admin'),
             ),
           ListTile(
             leading: const Icon(Icons.emoji_events_outlined),
-            title: const Text('Destaques do mês'),
-            subtitle:
-                const Text('Carros mais curtidos agora e no mês passado.'),
+            title: Text(context.l10n.monthlyHighlights),
+            subtitle: Text(context.l10n.monthlyInfo),
             onTap: () => context.push('/monthly-highlights'),
           ),
           SwitchListTile(
             value: darkMode,
             onChanged: (value) =>
                 ref.read(themeModeProvider.notifier).setDark(value),
-            title: const Text('Tema escuro'),
+            title: Text(context.l10n.darkMode),
             subtitle:
-                Text(darkMode ? 'Modo escuro ativo.' : 'Modo claro ativo.'),
+                Text(darkMode ? 'Modo escuro ativo.' : context.l10n.lightOn),
           ),
           SwitchListTile(
             value: preferences.locationPrivacyEnabled,
             onChanged: (value) => ref
                 .read(appPreferencesProvider.notifier)
                 .setLocationPrivacyEnabled(value),
-            title: const Text('Privacidade de localização'),
+            title: Text(context.l10n.locationPrivacy),
             subtitle: Text(
               preferences.locationPrivacyEnabled
-                  ? 'O app salva apenas pontos aproximados.'
-                  : 'Localização opcional desativada por padrão.',
+                  ? context.l10n.approxOnly
+                  : context.l10n.locationOff,
             ),
           ),
           SwitchListTile(
@@ -101,41 +106,41 @@ class SettingsScreen extends ConsumerWidget {
                 await LocalNotificationService.instance.requestPermissions();
               }
             },
-            title: const Text('Notificações do aparelho'),
+            title: Text(context.l10n.deviceAlerts),
             subtitle: Text(
               preferences.notificationsEnabled
-                  ? 'Alertas ligados para curtidas, comentários, seguidores e mensagens.'
-                  : 'Alertas desligados neste aparelho.',
+                  ? context.l10n.alertsOn
+                  : context.l10n.alertsOff,
             ),
           ),
           ListTile(
             leading: const Icon(Icons.cleaning_services_outlined),
-            title: const Text('Limpar cache de imagens'),
+            title: Text(context.l10n.clearCache),
             onTap: () => PaintingBinding.instance.imageCache.clear(),
           ),
           ListTile(
             leading: const Icon(Icons.description_outlined),
-            title: const Text('Termos de uso'),
+            title: Text(context.l10n.terms),
             onTap: () => context.push('/terms'),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('Política de privacidade'),
+            title: Text(context.l10n.privacy),
             onTap: () => context.push('/privacy'),
           ),
           ListTile(
             leading: const Icon(Icons.logout_rounded),
-            title: const Text('Sair da conta'),
+            title: Text(context.l10n.logout),
             onTap: () async {
               await ref.read(authRepositoryProvider).signOut();
               if (context.mounted) context.go('/login');
             },
           ),
-          const ListTile(
+          ListTile(
             leading: Icon(Icons.delete_forever_outlined),
-            title: Text('Excluir conta'),
+            title: Text(context.l10n.deleteAccount),
             subtitle: Text(
-              'Requer Edge Function ou backend seguro. Veja o README.',
+              context.l10n.deleteAccountInfo,
             ),
           ),
         ],

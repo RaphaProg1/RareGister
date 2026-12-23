@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,15 +30,16 @@ class FeedScreen extends ConsumerWidget {
         title: Text(
           'RareGister',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0,
+                fontWeight: FontWeight.w700,
+                fontSize: 27,
+                letterSpacing: -1.2,
               ),
         ),
         actions: [
           IconButton(
             onPressed: () => context.push('/messages'),
             icon: const Icon(Icons.send_outlined),
-            tooltip: 'Mensagens',
+            tooltip: context.l10n.messages,
           ),
           IconButton(
             onPressed: () => context.push('/notifications'),
@@ -47,19 +49,19 @@ class FeedScreen extends ConsumerWidget {
                     label: Text('${unreadNotifications.valueOrNull}'),
                     child: const Icon(Icons.notifications_none_rounded),
                   ),
-            tooltip: 'Notificações',
+            tooltip: context.l10n.notifications,
           ),
           IconButton(
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Configurações',
+            tooltip: context.l10n.settings,
           ),
         ],
       ),
       body: feed.when(
         loading: () => const SkeletonList(),
         error: (error, _) => ErrorState(
-          message: 'Não foi possível carregar o feed.\n${friendlyError(error)}',
+          message: '${context.l10n.feedError}\n${friendlyError(error)}',
           onRetry: () => ref.read(feedProvider.notifier).refresh(),
         ),
         data: (posts) => RefreshIndicator(
@@ -82,15 +84,14 @@ class FeedScreen extends ConsumerWidget {
                       const _Highlights(),
                       if (activeBoosts.isNotEmpty)
                         BoostAdCard(ad: activeBoosts.first),
-                      const EmptyState(
-                        title: 'Nada por aqui ainda',
-                        message:
-                            'Quando usuários publicarem carros, eles aparecerão aqui.',
+                      EmptyState(
+                        title: context.l10n.emptyFeed,
+                        message: context.l10n.emptyFeedInfo,
                       ),
                     ],
                   )
                 : ListView.builder(
-                    padding: EdgeInsets.zero,
+                    padding: const EdgeInsets.only(top: 4, bottom: 12),
                     itemCount: posts.length +
                         2 +
                         _topAdSlots(activeBoosts) +
@@ -109,7 +110,7 @@ class FeedScreen extends ConsumerWidget {
                       }
                       final postIndex =
                           feedIndex - _adsBefore(feedIndex, activeBoosts);
-                      return PostCard(post: posts[postIndex]);
+                      return PostCard(key: ValueKey(posts[postIndex].id), post: posts[postIndex]);
                     },
                   ),
           ),
@@ -144,7 +145,7 @@ class _Stories extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stories = ref.watch(activeStoriesProvider);
     return SizedBox(
-      height: 112,
+      height: 116,
       child: stories.when(
         loading: () => ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -181,7 +182,7 @@ class _CreateStoryBubble extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(38),
       onTap: () => context.push('/stories/new'),
-      child: const SizedBox(
+      child: SizedBox(
         width: 74,
         child: Column(
           children: [
@@ -191,7 +192,7 @@ class _CreateStoryBubble extends StatelessWidget {
             ),
             SizedBox(height: 6),
             Text(
-              'Seu momento',
+              context.l10n.yourMoment,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12),
@@ -265,8 +266,8 @@ class _Highlights extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child:
-              Text('Destaques', style: Theme.of(context).textTheme.titleMedium),
+          child: Text(context.l10n.highlights,
+              style: Theme.of(context).textTheme.titleMedium),
         ),
         const SizedBox(height: 8),
         SizedBox(
@@ -314,7 +315,15 @@ class _Highlights extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        label,
+                        switch (label) {
+                          'Eventos' => context.l10n.events,
+                          'Clássicos' => context.l10n.classicCar,
+                          'Supercarros' => context.l10n.supercar,
+                          'Modificados' => context.l10n.modified,
+                          'Top do mês' => context.l10n.monthlyHighlights,
+                          'Perto de você' => context.l10n.nearby,
+                          _ => label
+                        },
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,

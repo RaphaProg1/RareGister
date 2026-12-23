@@ -5,9 +5,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_service.dart';
 import 'auth_repository.dart';
+import '../../../l10n/languages.dart';
+import 'package:flutter/widgets.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(),
+  (ref) => AuthRepository(() => localeFor(ref.read(languagePreference)) ??
+      resolveLanguage(WidgetsBinding.instance.platformDispatcher.locales, languages.keys)),
 );
 
 class AuthSessionSnapshot {

@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -331,11 +332,11 @@ class _BoostsScreenState extends ConsumerState<BoostsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remover'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
@@ -369,7 +370,7 @@ class _BoostsScreenState extends ConsumerState<BoostsScreen> {
     final requests = ref.watch(myBoostRequestsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Anúncios'),
+        title: Text(context.l10n.ads),
         actions: const [FeedHomeButton()],
       ),
       body: RefreshIndicator(
@@ -411,8 +412,8 @@ class _BoostsScreenState extends ConsumerState<BoostsScreen> {
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: _category,
-                        decoration: const InputDecoration(
-                          labelText: 'Categoria',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.category,
                         ),
                         items: _categories
                             .map(
@@ -451,8 +452,8 @@ class _BoostsScreenState extends ConsumerState<BoostsScreen> {
                           'descrição do anúncio',
                           max: 220,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Descrição',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.description,
                           hintText:
                               'Ex.: peças premium, consórcio, evento ou oferta.',
                         ),
@@ -655,7 +656,8 @@ class _MyBoostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final expires = DateFormat('dd/MM/yyyy').format(ad.expiresAt.toLocal());
+    final expires = DateFormat.yMd(Localizations.localeOf(context).toString())
+        .format(ad.expiresAt.toLocal());
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -721,7 +723,7 @@ class _MyBoostCard extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: busy ? null : onEdit,
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Editar'),
+                    label: Text(context.l10n.edit),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -734,7 +736,7 @@ class _MyBoostCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.delete_outline),
-                    label: const Text('Remover'),
+                    label: Text(context.l10n.remove),
                   ),
                 ),
               ],

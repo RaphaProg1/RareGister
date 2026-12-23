@@ -29,6 +29,7 @@ class PushNotificationService {
   SupabaseClient? _client;
   String? _userId;
   bool _enabled = true;
+  String locale = 'en';
 
   Future<void> initializeFirebase() async {
     if (_firebaseReady) return;
@@ -120,6 +121,7 @@ class PushNotificationService {
       {
         'user_id': userId,
         'platform': Platform.isIOS ? 'ios' : 'android',
+        'locale': locale,
         'device_token': token,
         'enabled': enabled,
         'updated_at': DateTime.now().toUtc().toIso8601String(),

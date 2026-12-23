@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/back_to_feed_scope.dart';
 import '../../../core/widgets/feed_home_button.dart';
@@ -134,7 +134,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       currentPath: '/posts/${widget.id}',
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Publicação'),
+          title: Text(context.l10n.post),
           actions: const [FeedHomeButton()],
         ),
         body: postValue.when(
@@ -163,7 +163,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     onPressed: () =>
                         ref.invalidate(postByIdProvider(widget.id)),
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Tentar novamente'),
+                    label: Text(context.l10n.retry),
                   ),
                   TextButton(
                     onPressed: () => context.go('/feed'),
@@ -235,13 +235,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                               onPressed: () => Navigator.of(
                                                 context,
                                               ).pop(false),
-                                              child: const Text('Cancelar'),
+                                              child: Text(context.l10n.cancel),
                                             ),
                                             FilledButton(
                                               onPressed: () => Navigator.of(
                                                 context,
                                               ).pop(true),
-                                              child: const Text('Apagar'),
+                                              child: Text(context.l10n.delete),
                                             ),
                                           ],
                                         ),
@@ -305,9 +305,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                     child: Text('Apagar publicação'),
                                   ),
                                 if (!ownPost)
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'report',
-                                    child: Text('Denunciar'),
+                                    child: Text(context.l10n.report),
                                   ),
                               ],
                             ),
@@ -315,7 +315,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${AppConstants.categoryLabel(post.category)} - ${AppConstants.rarityLabel(post.rarity)} - Visto em ${DateFormat('dd/MM/yyyy').format((post.sightedAt ?? post.createdAt).toLocal())}',
+                        '${context.carLabel(post.category)} - ${context.carLabel(post.rarity)} - Visto em ${DateFormat.yMd(Localizations.localeOf(context).toString()).format((post.sightedAt ?? post.createdAt).toLocal())}',
                       ),
                       if (post.profile != null)
                         TextButton.icon(
@@ -732,7 +732,7 @@ class _CommentBody extends StatelessWidget {
                   TextButton.icon(
                     onPressed: canInteract ? onReply : null,
                     icon: const Icon(Icons.reply_rounded, size: 18),
-                    label: const Text('Responder'),
+                    label: Text(context.l10n.reply),
                   ),
               ],
             ),

@@ -56,3 +56,38 @@ supabase/.temp/
 
 # Pacotes gerados
 *.zip
+
+# Certificates / provisioning profiles
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# Private credentials
+secrets.json
+credentials.json
+service-account*.json
+serviceAccountKey.json
+.netrc
+
+# iOS generated files
+ios/.symlinks/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/Flutter/App.framework
+
+# Supabase local configuration
+supabase/.branches/
+
+# Logs
+*.log
+
+# Local backups
+*.bak
+*.backup
+
+# Windows generated packages
+*.exe
+*.msi
+*.msix

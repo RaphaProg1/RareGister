@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -103,7 +104,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         : ref.watch(myProfileProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Editar perfil'),
+        title: Text(context.l10n.editProfile),
         actions: const [FeedHomeButton()],
       ),
       body: profileValue.when(
@@ -146,14 +147,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 TextFormField(
                   controller: _name,
                   validator: (v) => Validators.requiredText(v, 'nome'),
-                  decoration: const InputDecoration(labelText: 'Nome'),
+                  decoration: InputDecoration(labelText: context.l10n.name),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _username,
-                  validator: Validators.username,
-                  decoration:
-                      const InputDecoration(labelText: 'Nome de usuário'),
+                  validator: (value) =>
+                      Validators.username(value, context.l10n),
+                  decoration: InputDecoration(labelText: context.l10n.username),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -162,20 +163,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       Validators.optionalText(v, 'biografia', max: 180),
                   minLines: 3,
                   maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'Biografia'),
+                  decoration: InputDecoration(labelText: context.l10n.bio),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _city,
                   validator: (v) => Validators.optionalText(v, 'cidade'),
-                  decoration: const InputDecoration(labelText: 'Cidade'),
+                  decoration: InputDecoration(labelText: context.l10n.city),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _state,
                   validator: (v) =>
                       Validators.optionalText(v, 'estado', max: 2),
-                  decoration: const InputDecoration(labelText: 'Estado'),
+                  decoration: InputDecoration(labelText: context.l10n.state),
                 ),
                 const SizedBox(height: 20),
                 PrimaryActionButton(

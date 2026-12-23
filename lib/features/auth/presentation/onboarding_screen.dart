@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,20 +24,20 @@ class OnboardingScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Registre avistamentos, descubra raridades e compartilhe maquinas que merecem ser lembradas.',
+              Text(
+                context.l10n.intro,
               ),
               const Spacer(),
               FilledButton.icon(
                 onPressed: () => context.go('/register'),
                 icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: const Text('Criar conta'),
+                label: Text(context.l10n.createAccount),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => context.go('/login'),
                 icon: const Icon(Icons.login_rounded),
-                label: const Text('Entrar'),
+                label: Text(context.l10n.signIn),
               ),
             ],
           ),

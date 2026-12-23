@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +19,7 @@ class EventsScreen extends ConsumerWidget {
     final events = ref.watch(upcomingEventsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Eventos'),
+        title: Text(context.l10n.events),
         actions: const [FeedHomeButton()],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -67,8 +68,9 @@ class _EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date =
-        DateFormat('dd/MM/yyyy HH:mm').format(event.startsAt.toLocal());
+    final date = DateFormat.yMd(Localizations.localeOf(context).toString())
+        .add_jm()
+        .format(event.startsAt.toLocal());
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),

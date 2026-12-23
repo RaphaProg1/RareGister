@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -121,30 +122,31 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
                 TextFormField(
                   controller: _make,
                   validator: (v) => Validators.requiredText(v, 'marca'),
-                  decoration: const InputDecoration(labelText: 'Marca'),
+                  decoration: InputDecoration(labelText: context.l10n.make),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _model,
                   validator: (v) => Validators.requiredText(v, 'modelo'),
-                  decoration: const InputDecoration(labelText: 'Modelo'),
+                  decoration: InputDecoration(labelText: context.l10n.model),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _year,
                   validator: Validators.year,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Ano opcional'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.optionalYear),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _category,
-                  decoration: const InputDecoration(labelText: 'Categoria'),
+                  decoration: InputDecoration(labelText: context.l10n.category),
                   items: AppConstants.carCategories
                       .map(
                         (value) => DropdownMenuItem(
                           value: value,
-                          child: Text(AppConstants.categoryLabel(value)),
+                          child: Text(context.carLabel(value)),
                         ),
                       )
                       .toList(),
@@ -154,12 +156,12 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _rarity,
-                  decoration: const InputDecoration(labelText: 'Raridade'),
+                  decoration: InputDecoration(labelText: context.l10n.rarity),
                   items: AppConstants.rarities
                       .map(
                         (value) => DropdownMenuItem(
                           value: value,
-                          child: Text(AppConstants.rarityLabel(value)),
+                          child: Text(context.carLabel(value)),
                         ),
                       )
                       .toList(),
@@ -173,20 +175,21 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
                       Validators.optionalText(v, 'descrição', max: 500),
                   minLines: 3,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'Descrição'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.description),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _city,
                   validator: (v) => Validators.optionalText(v, 'cidade'),
-                  decoration: const InputDecoration(labelText: 'Cidade'),
+                  decoration: InputDecoration(labelText: context.l10n.city),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _state,
                   validator: (v) =>
                       Validators.optionalText(v, 'estado', max: 2),
-                  decoration: const InputDecoration(labelText: 'Estado'),
+                  decoration: InputDecoration(labelText: context.l10n.state),
                 ),
                 const SizedBox(height: 12),
                 SwitchListTile(
@@ -250,7 +253,7 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
                 ],
                 const SizedBox(height: 20),
                 PrimaryActionButton(
-                  label: 'Salvar alterações',
+                  label: context.l10n.saveChanges,
                   loading: _saving,
                   onPressed: _save,
                   icon: Icons.save_outlined,

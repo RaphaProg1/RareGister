@@ -19,13 +19,16 @@ class PrimaryActionButton extends StatelessWidget {
     return FilledButton.icon(
       onPressed: loading ? null : onPressed,
       icon: loading
-          ? const SizedBox(
+          ? SizedBox(
               width: 18,
               height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             )
           : Icon(icon ?? Icons.arrow_forward_rounded),
-      label: Text(label),
+      label: Text(label, textAlign: TextAlign.center),
     );
   }
 }

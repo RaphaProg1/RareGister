@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,7 @@ class InboxScreen extends ConsumerWidget {
     final inbox = ref.watch(inboxProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mensagens'),
+        title: Text(context.l10n.messages),
         actions: const [FeedHomeButton()],
       ),
       body: inbox.when(
@@ -58,7 +59,9 @@ class InboxScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          DateFormat('dd/MM HH:mm')
+                          DateFormat.Md(
+                                  Localizations.localeOf(context).toString())
+                              .add_jm()
                               .format(item.lastMessage.createdAt.toLocal()),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),

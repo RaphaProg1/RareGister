@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -243,7 +244,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
         ref.watch(appPreferencesProvider).locationPrivacyEnabled;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Publicar'),
+        title: Text(context.l10n.publish),
         actions: const [FeedHomeButton()],
       ),
       body: Form(
@@ -257,7 +258,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _submitting ? null : _pickGallery,
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Fotos'),
+                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14), backgroundColor: Theme.of(context).colorScheme.surface),
+                    label: Text(context.l10n.photos, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -265,7 +267,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _submitting ? null : _pickVideo,
                     icon: const Icon(Icons.video_library_outlined),
-                    label: const Text('Vídeo'),
+                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14), backgroundColor: Theme.of(context).colorScheme.surface),
+                    label: Text(context.l10n.video, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -273,12 +276,13 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _submitting ? null : _pickCamera,
                     icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Câmera'),
+                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14), backgroundColor: Theme.of(context).colorScheme.surface),
+                    label: Text(context.l10n.camera, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             if (_media.isNotEmpty)
               SizedBox(
                 height: 112,
@@ -326,30 +330,30 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
             TextFormField(
               controller: _make,
               validator: (v) => Validators.requiredText(v, 'marca', max: 40),
-              decoration: const InputDecoration(labelText: 'Marca'),
+              decoration: InputDecoration(labelText: context.l10n.make),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _model,
               validator: (v) => Validators.requiredText(v, 'modelo', max: 50),
-              decoration: const InputDecoration(labelText: 'Modelo'),
+              decoration: InputDecoration(labelText: context.l10n.model),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _year,
               validator: Validators.year,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Ano opcional'),
+              decoration: InputDecoration(labelText: context.l10n.optionalYear),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Categoria'),
+              decoration: InputDecoration(labelText: context.l10n.category),
               items: AppConstants.carCategories
                   .map(
                     (value) => DropdownMenuItem(
                       value: value,
-                      child: Text(AppConstants.categoryLabel(value)),
+                      child: Text(context.carLabel(value)),
                     ),
                   )
                   .toList(),
@@ -360,12 +364,12 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _rarity,
-              decoration: const InputDecoration(labelText: 'Raridade'),
+              decoration: InputDecoration(labelText: context.l10n.rarity),
               items: AppConstants.rarities
                   .map(
                     (value) => DropdownMenuItem(
                       value: value,
-                      child: Text(AppConstants.rarityLabel(value)),
+                      child: Text(context.carLabel(value)),
                     ),
                   )
                   .toList(),
@@ -380,14 +384,16 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   Validators.optionalText(v, 'descrição', max: 500),
               minLines: 3,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'Descrição'),
+              decoration: InputDecoration(labelText: context.l10n.description),
             ),
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event_outlined),
-              title: const Text('Data do avistamento'),
-              subtitle: Text(DateFormat('dd/MM/yyyy').format(_sightedAt)),
+              title: Text(context.l10n.sightingDate),
+              subtitle: Text(
+                  DateFormat.yMd(Localizations.localeOf(context).toString())
+                      .format(_sightedAt)),
               trailing: const Icon(Icons.edit_calendar_outlined),
               onTap: _submitting ? null : _pickSightingDate,
             ),
@@ -399,8 +405,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                     controller: _city,
                     validator: (v) =>
                         Validators.optionalText(v, 'cidade', max: 60),
-                    decoration: const InputDecoration(
-                      labelText: 'Cidade opcional',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.optionalCity,
                     ),
                   ),
                 ),

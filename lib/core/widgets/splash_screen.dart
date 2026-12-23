@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -94,6 +95,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         context.go('/onboarding');
       }
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   String _safeSignedInDestination(String? from) {
@@ -207,7 +209,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 10),
-                const Text('carros raros, vistos de verdade'),
+                Text(context.l10n.tagline),
                 const SizedBox(height: 22),
                 const SizedBox(
                   width: 92,

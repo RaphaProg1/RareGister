@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -111,7 +112,8 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final formatter = DateFormat('dd/MM/yyyy HH:mm');
+    final formatter =
+        DateFormat.yMd(Localizations.localeOf(context).toString()).add_jm();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Criar evento'),
@@ -141,7 +143,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
               ),
               minLines: 3,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'Descrição'),
+              decoration: InputDecoration(labelText: context.l10n.description),
             ),
             const SizedBox(height: 12),
             Row(
@@ -151,7 +153,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                     controller: _city,
                     validator: (value) =>
                         Validators.requiredText(value, 'cidade', max: 60),
-                    decoration: const InputDecoration(labelText: 'Cidade'),
+                    decoration: InputDecoration(labelText: context.l10n.city),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -209,7 +211,9 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                 subtitle: Text(
                   _endsAt == null
                       ? 'Escolha a data final'
-                      : DateFormat('dd/MM/yyyy').format(_endsAt!),
+                      : DateFormat.yMd(
+                              Localizations.localeOf(context).toString())
+                          .format(_endsAt!),
                 ),
                 trailing: const Icon(Icons.edit_calendar_outlined),
                 onTap: _saving ? null : _pickEnd,

@@ -33,6 +33,19 @@ class _LocalNotificationBridgeState
   bool _isForeground = true;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final service = PushNotificationService.instance;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    if(service.locale != locale) {
+      service.locale = locale;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if(mounted) _syncPushSubscription();
+      });
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);

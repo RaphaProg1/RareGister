@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,7 @@ class NotificationsScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notificações'),
+        title: Text(context.l10n.notifications),
         actions: [
           TextButton(
             onPressed: user == null
@@ -27,18 +28,18 @@ class NotificationsScreen extends ConsumerWidget {
                     ref.invalidate(notificationsProvider);
                     ref.invalidate(unreadNotificationsCountProvider);
                   },
-            child: const Text('Ler todas'),
+            child: Text(context.l10n.readAll),
           ),
           const FeedHomeButton(),
         ],
       ),
       body: items.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(
-          child: Text('Não foi possível carregar notificações.'),
+        error: (_, __) => Center(
+          child: Text(context.l10n.alertError),
         ),
         data: (notifications) => notifications.isEmpty
-            ? const Center(child: Text('Você ainda não tem notificações.'))
+            ? Center(child: Text(context.l10n.noAlerts))
             : ListView.builder(
                 itemCount: notifications.length,
                 itemBuilder: (context, index) {
@@ -49,8 +50,15 @@ class NotificationsScreen extends ConsumerWidget {
                           ? Icons.notifications_none_rounded
                           : Icons.notifications_active_rounded,
                     ),
-                    title: Text(item.title),
-                    subtitle: Text(item.body),
+                    title: Text(switch (item.type) {
+                      'like' => context.l10n.newLike,
+                      'comment' => context.l10n.newComment,
+                      'follow' => context.l10n.newFollower,
+                      'message' => context.l10n.newMessage,
+                      _ => item.title,
+                    }),
+                    subtitle: Text(localizedNotificationBody(
+                        context, item.type, item.body)),
                     onTap: () async {
                       await ref
                           .read(notificationRepositoryProvider)
@@ -70,4 +78,18 @@ class NotificationsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+// Older notifications store a rendered sentence, not separate actor metadata.
+// Only match the exact template for its event; never translate a direct message.
+String localizedNotificationBody(
+    BuildContext context, String type, String body) {
+  final template = switch (type) {
+    'like' => (' curtiu sua publicação.', context.l10n.likedPost),
+    'follow' => (' começou a seguir você.', context.l10n.startedFollowing),
+    'comment' => (' comentou na sua publicação.', context.l10n.commentedPost),
+    _ => null,
+  };
+  if (template == null || !body.endsWith(template.$1)) return body;
+  return template.$2(body.substring(0, body.length - template.$1.length));
 }

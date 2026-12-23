@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +45,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Senha atualizada.')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.passwordUpdated)));
     context.go('/feed');
   }
 
@@ -53,7 +54,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final loading = ref.watch(authActionProvider).isLoading;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nova senha'),
+        title: Text(context.l10n.newPassword),
         actions: const [FeedHomeButton()],
       ),
       body: Form(
@@ -61,19 +62,19 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'Digite uma nova senha para concluir a recuperação da conta.',
+            Text(
+              context.l10n.resetHelp,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _password,
-              validator: Validators.password,
+              validator: (value) => Validators.password(value, context.l10n),
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Nova senha'),
+              decoration: InputDecoration(labelText: context.l10n.newPassword),
             ),
             const SizedBox(height: 20),
             PrimaryActionButton(
-              label: 'Salvar senha',
+              label: context.l10n.savePassword,
               loading: loading,
               onPressed: _submit,
               icon: Icons.lock_reset_rounded,

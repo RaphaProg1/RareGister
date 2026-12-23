@@ -1,3 +1,4 @@
+import 'package:raregister/l10n/languages.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -128,7 +129,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _posting ? null : _pickImage,
                   icon: const Icon(Icons.image_outlined),
-                  label: const Text('Foto'),
+                  label: Text(context.l10n.photo),
                 ),
               ),
               const SizedBox(width: 10),
@@ -136,7 +137,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _posting ? null : _pickVideo,
                   icon: const Icon(Icons.video_library_outlined),
-                  label: const Text('Vídeo'),
+                  label: Text(context.l10n.video),
                 ),
               ),
             ],

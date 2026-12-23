@@ -8,6 +8,7 @@ permissions:
 jobs:
   build-ios:
     runs-on: macos-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
@@ -18,6 +19,13 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Create environment file
+        env:
+          APP_ENV: ${{ secrets.APP_ENV }}
+        run: |
+          test -n "$APP_ENV"
+          printf '%s\n' "$APP_ENV" > .env
 
       - name: Install dependencies
         run: flutter pub get
